@@ -5,21 +5,25 @@ Markdown 供人阅读，JSON 提供结构化元数据，便于以后导入平台
 
 ## 目录结构
 
+本仓库的 `awesome/` 是教程合集，每个子目录是一个教程包；索引在 `awesome/README.md`。
+
 ```text
-learning-tutorial-creator/outputs/<tutorial-slug>/
-├── learning-skill.json      # 清单：教程元信息（创建时生成）
-├── README.md                # 入口：概览 + 学习路线 + 进度勾选
-├── roadmap.json             # 结构唯一来源：阶段 → 模块 → 课
-├── progress.json            # 学习进度（脚本维护，私有，不属于发布包）
-├── modules/
-│   └── 01-<module-slug>/
-│       ├── module.json      # 模块元信息与课索引
-│       └── lessons/
-│           └── 01-<lesson-slug>.md   # 逐课生成
-├── assessments/
-│   └── final-project.md     # 最终项目（创建时生成）
-└── resources/
-    └── resources.json       # 参考资料（只收录真实可用的链接）
+awesome/
+├── README.md                # 教程索引（贡献新教程时加一行）
+└── <tutorial-slug>/
+    ├── learning-skill.json      # 清单：教程元信息（创建时生成）
+    ├── README.md                # 入口：概览 + 学习路线 + 进度勾选
+    ├── roadmap.json             # 结构唯一来源：阶段 → 模块 → 课
+    ├── progress.json            # 学习进度（脚本维护，本地私有，不入库）
+    ├── modules/
+    │   └── 01-<module-slug>/
+    │       ├── module.json      # 模块元信息与课索引
+    │       └── lessons/
+    │           └── 01-<lesson-slug>.md   # 逐课生成
+    ├── assessments/
+    │   └── final-project.md     # 最终项目（创建时生成）
+    └── resources/
+        └── resources.json       # 参考资料（只收录真实可用的链接）
 ```
 
 命名规则：
@@ -151,7 +155,7 @@ learning-tutorial-creator/outputs/<tutorial-slug>/
 
 ## progress.json
 
-由 `scripts/tutorial.cjs` 维护，不要手动编辑。
+由 `scripts/tutorial.cjs` 维护，不要手动编辑。已在 `.gitignore` 中排除，仅保留在本地，不随教程提交或分享。
 
 ```json
 {

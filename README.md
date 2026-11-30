@@ -4,18 +4,25 @@
 
 先给出完整学习路线（阶段 → 模块 → 课），不提前展开每课正文；你每学完一课，AI 才生成下一课的完整内容，并记录进度，跨越会话也能接着学。
 
+本仓库同时是**教程合集**：`awesome/` 目录收录已完成的学习教程，可以直接阅读、直接开始学，或借鉴后新建，不必从零生成。只安装 Skill 的用户可以跳过该目录下载。
+
 适用于任何能读取规则文件和执行命令的 AI 编程助手：Qoder、Claude Code、Cursor、Codex、Windsurf、Cline、VS Code Copilot 等。
 
 ```text
 你：Rust 异步学习教程
 
-AI：已生成路线，共 3 个阶段 / 9 个模块 / 27 课，预计 20 小时：
+AI：（检索 awesome/ 后）合集里已有《Rust 异步编程教程》，3 阶段 / 6 模块 / 21 课，
+    预计约 25 小时，最终项目是异步任务调度器。直接用它，还是按你的情况新建？
+
+你：新建，我只有 Rust 基础
+
+AI：已生成路线，共 3 个阶段 / 7 个模块 / 24 课，预计 22 小时：
 
     | 阶段       | 模块              | 课数 | 时长  |
     |------------|-------------------|------|-------|
     | 1 异步基础 | 为什么需要异步…   | 3    | 4h    |
-    | 2 Future   | poll 与状态机…    | 3    | 7h    |
-    | 3 Tokio    | 运行时与任务…     | 3    | 9h    |
+    | 2 Future   | poll 与状态机…    | 4    | 8h    |
+    | 3 Tokio    | 运行时与任务…     | 4    | 10h   |
 
     最终项目：实现一个简单的异步任务调度器
     从第 1 课开始吗？
@@ -35,6 +42,7 @@ AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
 
 ## 特性
 
+- **先复用，后生成**：创建前检索 `awesome/` 合集，主题相近可直接使用，节省时间和 token。
 - **骨架优先**：创建时只产出学习路线，每课仅有一句话简介和预计时长，避免一次生成大量低质量内容。
 - **逐课生成**：一次只生成一课，学完一课再生成下一课。
 - **完成检查**：每课结束时检查练习、自评与卡点；前一课自评 ≤ 2 或有明确卡点时，下一课自动加入针对性回顾。
@@ -57,17 +65,42 @@ AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
 
 ## 安装
 
+### 只安装 Skill（推荐，不下载教程合集）
+
+用 sparse checkout 跳过 `awesome/`，并配合 partial clone 不拉取其历史内容：
+
 ```bash
-git clone <this-repo> learning-tutorial-creator
+git clone --filter=blob:none --sparse https://github.com/uains/learning-tutorial-creator-skill.git
+cd learning-tutorial-creator-skill
+git sparse-checkout set --no-cone '/*' '!/awesome'
 ```
 
-**原生 Skill（Qoder / Claude Code）：**
+克隆后按下方“接入你的 AI 工具”一步安装即可。之后想查看或贡献教程时，再执行 `git sparse-checkout set --no-cone '/*'` 把 `awesome/` 拉下来。
+
+### 不用 git 的安装方式
+
+直接下载排除 `awesome/` 的源码包：
+
+```bash
+curl -L https://github.com/uains/learning-tutorial-creator-skill/archive/refs/heads/main.tar.gz \
+  | tar xz --strip-components=1 --exclude='*/awesome/*'
+```
+
+### 完整克隆（需要浏览或贡献教程）
+
+```bash
+git clone https://github.com/uains/learning-tutorial-creator-skill.git
+```
+
+### 接入你的 AI 工具
+
+**Qoder / Claude Code（原生 Skill）：**
 
 ```bash
 # 项目级
-mkdir -p .qoder/skills && ln -s ../../learning-tutorial-creator .qoder/skills/learning-tutorial-creator
+mkdir -p .qoder/skills && ln -s ../../learning-tutorial-creator-skill .qoder/skills/learning-tutorial-creator
 # 或用户级
-ln -s "$PWD/learning-tutorial-creator" ~/.qoder-cn/skills/learning-tutorial-creator
+ln -s "$PWD/learning-tutorial-creator-skill" ~/.qoder-cn/skills/learning-tutorial-creator
 # Claude Code 同理，换成 .claude/skills 或 ~/.claude/skills
 ```
 
@@ -77,7 +110,7 @@ Qoder 中执行 `/skills reload` 后用 `/learning-tutorial-creator` 调用；Cl
 
 ```bash
 mkdir -p .cursor/rules
-cp learning-tutorial-creator/adapters/cursor/learning-tutorial-creator.mdc .cursor/rules/
+cp learning-tutorial-creator-skill/adapters/cursor/learning-tutorial-creator.mdc .cursor/rules/
 ```
 
 **其他工具：**
@@ -94,7 +127,8 @@ cp learning-tutorial-creator/adapters/cursor/learning-tutorial-creator.mdc .curs
 
 | 你说 | AI 做什么 |
 |---|---|
-| “Rust 异步学习教程” | 创建教程：提问一轮（基础 / 时间 / 目标），生成路线骨架 |
+| “Rust 异步学习教程” | 先检索 `awesome/` 合集，再决定复用或新建；新建时提问一轮后生成路线骨架 |
+| “有没有现成的 X 教程” | 检索合集并推荐，可直接开始学习 |
 | “开始”“继续学习” | 读取进度，从当前课继续 |
 | “下一课”“学完了” | 完成检查 → 记录进度 → 询问是否生成下一课 |
 | “进度” | 展示各阶段完成情况 |
@@ -102,18 +136,38 @@ cp learning-tutorial-creator/adapters/cursor/learning-tutorial-creator.mdc .curs
 | “加一课讲讲 Pin”“跳过第 3 课” | 调整路线并同步进度 |
 | 学习中的任何问题 | 基于当前课答疑，给分层提示而不是答案 |
 
-创建教程时，AI 会一次性询问三个问题（当前基础、可投入时间、期望成果），也可以直接说“用默认值生成”。
+新建教程时，AI 会一次性询问三个问题（当前基础、可投入时间、期望成果），也可以直接说“用默认值生成”。
+
+## 教程合集
+
+[`awesome/`](awesome/README.md) 收录已完成的学习教程，每个子目录都是自包含的教程包：
+
+| 教程 | 主题 | 难度 | 规模 | 预计时长 |
+|---|---|---|---|---|
+| Rust 异步编程教程 | 从 Future 到 Tokio，实现并发网络服务 | 中级 | 3 阶段 / 6 模块 / 21 课 | 约 25 小时 |
+
+浏览方式：在 GitHub 上点开教程目录直接阅读，无需下载；也可以告诉 AI “用 awesome/rust-async 继续学习”，AI 会初始化本地进度并逐课辅导。
+
+### 贡献教程
+
+学完的教程欢迎合并回仓库，供他人直接复用：
+
+1. 教程目录放到 `awesome/<tutorial-slug>/`（不含 `progress.json`，已被 git 忽略）。
+2. 在 `awesome/README.md` 的教程列表加一行。
+3. 提交并推送分支，发起 PR。
+
+要求：内容原创或已获授权；参考资料为真实可访问的链接；不提交个人进度、日志或私人数据。
 
 ## 生成的教程结构
 
-默认输出到 `<skill-dir>/outputs/<tutorial-slug>/`（可在对话中指定其他目录）：
+默认输出到 `<skill-dir>/awesome/<tutorial-slug>/`（可在对话中指定其他目录）：
 
 ```text
-outputs/<tutorial-slug>/
+awesome/<tutorial-slug>/
 ├── learning-skill.json      # 教程元信息（Learning Skill Package 清单）
 ├── README.md                # 入口：概览 + 路线表 + 进度勾选
 ├── roadmap.json             # 结构唯一来源：阶段 → 模块 → 课
-├── progress.json            # 学习进度（脚本维护）
+├── progress.json            # 学习进度（脚本维护，本地私有，不入库）
 ├── modules/
 │   └── 01-async-basics/
 │       ├── module.json
@@ -147,20 +201,24 @@ node scripts/tutorial.cjs skip     <tutorial-dir> <lesson-id>
 一句话目标
     │
     ▼
-学习者评估（一轮提问，可跳过）
-    │
-    ▼
-知识拆解 → 依赖分析 → 路线设计      ← 只生成骨架
-    │
-    ▼
-init 校验路线 + 初始化进度
-    │
-    ▼
-┌─────────────────────────────┐
-│  next → 生成当前课 → 学习    │
-│    → 完成检查 → complete     │
-│    → 询问是否继续 ───────────┘
-└─────────────────────────────┘
+检索 awesome/ 合集 ──有相近教程──▶ 询问：复用 or 新建
+    │                                 │
+    │ 新建                            │ 复用
+    ▼                                 ▼
+学习者评估（一轮提问，可跳过）      直接开始学习（init 进度）
+    │                                 │
+    ▼                                 │
+知识拆解 → 依赖分析 → 路线设计        │  ← 只生成骨架
+    │                                 │
+    ▼                                 │
+init 校验路线 + 初始化进度            │
+    │                                 │
+    ▼                                 ▼
+┌──────────────────────────────────────┐
+│  next → 生成当前课 → 学习             │
+│    → 完成检查 → complete              │
+│    → 询问是否继续 ────────────────────┘
+└──────────────────────────────────────┘
     │
     ▼
 最终项目
@@ -169,16 +227,19 @@ init 校验路线 + 初始化进度
 ## 目录
 
 ```text
-learning-tutorial-creator/
+learning-tutorial-creator-skill/
 ├── SKILL.md                        # 主流程：创建 / 逐课 / 继续 / 辅导调整
 ├── references/
 │   ├── package-format.md           # 教程包与各 JSON 文件格式
 │   └── lesson-schema.md            # 单课模板、章节要求与质量规则
 ├── scripts/
 │   └── tutorial.cjs                # 路线校验与进度管理
-└── adapters/
-    ├── cursor/learning-tutorial-creator.mdc   # Cursor 规则
-    └── AGENTS.md                              # AGENTS.md 环境适配片段
+├── adapters/
+│   ├── cursor/learning-tutorial-creator.mdc   # Cursor 规则
+│   └── AGENTS.md                              # AGENTS.md 环境适配片段
+└── awesome/                        # 教程合集（安装时可跳过）
+    ├── README.md                   # 教程索引
+    └── rust-async/                 # 示例教程：Rust 异步编程
 ```
 
 ## 设计说明
@@ -192,9 +253,12 @@ learning-tutorial-creator/
 
 1. **不要一次生成全部内容**——先路线后正文，保证每一课的质量。
 2. **进度以文件为准**——不依赖 AI 记忆，跨会话、跨工具可恢复。
-3. **不把生成当作唯一经验来源**——练习、自测和反馈会反哺后续内容。
+3. **不把生成当作唯一经验来源**——练习、自测和反馈会反哺后续内容，合集让经验可以被复用。
 
 ## 常见问题
+
+**只安装 Skill 会下载所有教程吗？**
+不会。按上文 sparse checkout 或 tarball 方式安装即可跳过 `awesome/`；GitHub 网页阅读也不需要本地下载。
 
 **创建时能不能一次生成全部课？**
 可以，明确要求即可，但不推荐：逐课生成能根据你的实际反馈调整后续内容。
@@ -202,5 +266,8 @@ learning-tutorial-creator/
 **换电脑、换会话或换 AI 工具，之前生成的课怎么办？**
 教程目录是普通文件，拷贝过去后 AI 读取 `roadmap.json` 和 `progress.json` 即可继续，与使用哪个工具无关。
 
+**学习进度会被提交到仓库吗？**
+不会。`progress.json` 已在 `.gitignore` 中，只保留在本地。
+
 **生成的教程可以发布或分享吗？**
-可以。`learning-skill.json` 中的 `license` 字段可自行修改，默认 `CC-BY-4.0`。
+可以。`learning-skill.json` 中的 `license` 字段可自行修改，默认 `CC-BY-4.0`；也欢迎按贡献流程合并进 `awesome/`。
