@@ -1,0 +1,13 @@
+{
+  "id": "module-05",
+  "stage_id": "stage-03",
+  "title": "服务健壮性",
+  "summary": "优雅关闭、背压限流、错误处理与异步测试",
+  "estimated_minutes": 270,
+  "lessons": [
+    { "id": "lesson-05-01", "title": "任务监督与优雅关闭", "file": "lessons/15-graceful-shutdown.md" },
+    { "id": "lesson-05-02", "title": "背压与限流", "file": "lessons/16-backpressure.md" },
+    { "id": "lesson-05-03", "title": "错误处理与可观测性", "file": "lessons/17-errors-observability.md" },
+    { "id": "lesson-05-04", "title": "异步测试与 mock 时间", "file": "lessons/18-async-testing.md" }
+  ]
+}

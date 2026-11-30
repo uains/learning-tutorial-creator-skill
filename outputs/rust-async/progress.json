@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0",
+  "tutorial_id": "rust-async",
+  "started_at": null,
+  "last_active_at": "2026-11-30T06:11:32.736Z",
+  "lessons": {
+    "lesson-01-01": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-01-02": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-01-03": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-02-01": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-02-02": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-02-03": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-03-01": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-03-02": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-03-03": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-03-04": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-04-01": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-04-02": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-04-03": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-04-04": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-05-01": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-05-02": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-05-03": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-05-04": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-06-01": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-06-02": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    },
+    "lesson-06-03": {
+      "status": "pending",
+      "completed_at": null,
+      "self_rating": null,
+      "feedback": null
+    }
+  }
+}

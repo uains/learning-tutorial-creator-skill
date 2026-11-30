@@ -1,0 +1,12 @@
+{
+  "id": "module-02",
+  "stage_id": "stage-01",
+  "title": "运行时机制解剖",
+  "summary": "手写迷你执行器、定时器与 Reactor，理解 Tokio 底层模型",
+  "estimated_minutes": 225,
+  "lessons": [
+    { "id": "lesson-02-01", "title": "手写 100 行迷你执行器", "file": "lessons/04-mini-executor.md" },
+    { "id": "lesson-02-02", "title": "定时器与 Reactor", "file": "lessons/05-timer-reactor.md" },
+    { "id": "lesson-02-03", "title": "非阻塞 I/O 与 mio", "file": "lessons/06-nonblocking-io.md" }
+  ]
+}

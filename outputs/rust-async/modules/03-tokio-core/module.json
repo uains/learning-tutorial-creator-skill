@@ -1,0 +1,13 @@
+{
+  "id": "module-03",
+  "stage_id": "stage-02",
+  "title": "Tokio 核心工具箱",
+  "summary": "运行时配置、任务派生、并发组合与同步原语",
+  "estimated_minutes": 285,
+  "lessons": [
+    { "id": "lesson-03-01", "title": "Tokio 运行时与任务派生", "file": "lessons/07-runtime-spawn.md" },
+    { "id": "lesson-03-02", "title": "并发组合：join! 与 select!", "file": "lessons/08-join-select.md" },
+    { "id": "lesson-03-03", "title": "共享状态与同步原语", "file": "lessons/09-shared-state.md" },
+    { "id": "lesson-03-04", "title": "通道与任务通信", "file": "lessons/10-channels.md" }
+  ]
+}

@@ -1,0 +1,168 @@
+# 教程包格式（Package Format）
+
+教程目录对齐 Learning OS 的 Learning Skill Package Format（ARCH-001 §8）。
+Markdown 供人阅读，JSON 提供结构化元数据，便于以后导入平台。
+
+## 目录结构
+
+```text
+learning-tutorial-creator/outputs/<tutorial-slug>/
+├── learning-skill.json      # 清单：教程元信息（创建时生成）
+├── README.md                # 入口：概览 + 学习路线 + 进度勾选
+├── roadmap.json             # 结构唯一来源：阶段 → 模块 → 课
+├── progress.json            # 学习进度（脚本维护，私有，不属于发布包）
+├── modules/
+│   └── 01-<module-slug>/
+│       ├── module.json      # 模块元信息与课索引
+│       └── lessons/
+│           └── 01-<lesson-slug>.md   # 逐课生成
+├── assessments/
+│   └── final-project.md     # 最终项目（创建时生成）
+└── resources/
+    └── resources.json       # 参考资料（只收录真实可用的链接）
+```
+
+命名规则：
+
+- `tutorial-slug`、`module-slug`、`lesson-slug`：小写字母、数字、连字符，英文或拼音。
+- 模块目录 `NN-<slug>`，NN 为全局两位序号；课文件 `NN-<slug>`，NN 为模块内两位序号。
+- ID：`stage-NN`、`module-NN`（全局）、`lesson-NN-NN`（模块-课）。ID 一旦生成不再修改，进度依赖它。
+
+## roadmap.json
+
+```json
+{
+  "schema_version": "1.0",
+  "tutorial": {
+    "id": "rust-async",
+    "title": "Rust 异步编程教程",
+    "language": "zh-CN",
+    "goal": "能够使用 Tokio 独立实现一个简单的异步任务调度器",
+    "audience": "掌握 Rust 基础的后端开发者",
+    "prerequisites": ["Rust 基础语法", "所有权与借用"],
+    "estimated_minutes": 1800,
+    "created_at": "2026-11-30",
+    "learner_profile": {
+      "level": "beginner",
+      "minutes_per_day": 120,
+      "days": 30,
+      "notes": "熟悉同步 Rust，未接触过异步"
+    }
+  },
+  "final_project": {
+    "title": "异步任务调度器",
+    "file": "assessments/final-project.md"
+  },
+  "stages": [
+    {
+      "id": "stage-01",
+      "title": "异步基础",
+      "objective": "理解异步模型与 Future",
+      "modules": [
+        {
+          "id": "module-01",
+          "dir": "01-async-basics",
+          "title": "异步基础",
+          "summary": "为什么需要异步，Rust 的异步模型",
+          "estimated_minutes": 240,
+          "lessons": [
+            {
+              "id": "lesson-01-01",
+              "slug": "01-why-async",
+              "title": "为什么需要异步",
+              "summary": "阻塞 I/O 的代价，异步解决什么问题",
+              "estimated_minutes": 45,
+              "depends_on": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+`depends_on` 只写跨模块或非顺序的依赖；默认顺序已隐含前一课。
+
+## learning-skill.json
+
+```json
+{
+  "format": "learning-skill",
+  "format_version": "1.0.0",
+  "id": "rust-async",
+  "version": "0.1.0",
+  "title": "Rust 异步编程教程",
+  "description": "从异步基础到 Tokio，最终实现一个异步任务调度器",
+  "author": { "name": "AI generated for learner", "homepage": null },
+  "license": "CC-BY-4.0",
+  "language": "zh-CN",
+  "audience": ["Rust Developers"],
+  "prerequisites": ["Rust 基础语法"],
+  "estimated_duration": { "value": 30, "unit": "day" },
+  "competencies": ["rust.async", "rust.concurrency"],
+  "roadmap": "roadmap.json",
+  "modules": ["modules/01-async-basics/module.json"]
+}
+```
+
+## module.json
+
+```json
+{
+  "id": "module-01",
+  "stage_id": "stage-01",
+  "title": "异步基础",
+  "summary": "为什么需要异步，Rust 的异步模型",
+  "estimated_minutes": 240,
+  "lessons": [
+    { "id": "lesson-01-01", "title": "为什么需要异步", "file": "lessons/01-why-async.md" }
+  ]
+}
+```
+
+## resources.json
+
+```json
+[
+  {
+    "title": "Asynchronous Programming in Rust",
+    "url": "https://rust-lang.github.io/async-book/",
+    "type": "official-doc",
+    "for": "module-01",
+    "why": "官方异步书，权威且持续更新"
+  }
+]
+```
+
+只收录确认存在的链接，优先官方文档、标准、经典书籍。无法确认的链接不要写。
+
+## README.md
+
+固定章节顺序：
+
+1. 标题与一句话目标
+2. 学习者画像（来自 `learner_profile`）
+3. 最终项目（标题 + 一句话）
+4. 学习路线表：`阶段 | 模块 | 课 | 时长 | 状态`，状态用 `[ ]` / `[x]` / `[~]`（跳过）
+5. 如何使用：对 AI 说“下一课”继续学习
+
+每完成或跳过一课时同步更新勾选。
+
+## progress.json
+
+由 `scripts/tutorial.cjs` 维护，不要手动编辑。
+
+```json
+{
+  "schema_version": "1.0",
+  "tutorial_id": "rust-async",
+  "started_at": null,
+  "last_active_at": null,
+  "lessons": {
+    "lesson-01-01": { "status": "pending", "completed_at": null, "self_rating": null, "feedback": null }
+  }
+}
+```
+
+状态：`pending` → `done` 或 `skipped`。`skipped` 视为满足后续课的前置条件。

@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0",
+  "tutorial": {
+    "id": "rust-async",
+    "title": "Rust 异步编程教程",
+    "language": "zh-CN",
+    "goal": "能够用 Tokio 独立实现一个支持多客户端并发、协议编解码、超时与优雅关闭的网络服务",
+    "audience": "写过简单 async/await 代码、想补齐原理并做真实网络服务的 Rust 开发者",
+    "prerequisites": ["Rust 基础语法", "所有权与借用", "trait 与泛型", "基础的 async/await 使用经验"],
+    "estimated_minutes": 1515,
+    "created_at": "2026-11-30",
+    "learner_profile": {
+      "level": "intermediate",
+      "minutes_per_day": 75,
+      "days": 20,
+      "notes": "写过简单 async/await 与 Tokio 代码，但说不清 Future、Pin 与执行器原理；目标是用 Tokio 完成并发网络服务"
+    }
+  },
+  "final_project": {
+    "title": "Tokio 并发键值服务器",
+    "file": "assessments/final-project.md"
+  },
+  "stages": [
+    {
+      "id": "stage-01",
+      "title": "异步原理",
+      "objective": "说清 Future、Pin、Waker 与执行器如何协作，并能手写一个可运行的迷你执行器",
+      "modules": [
+        {
+          "id": "module-01",
+          "dir": "01-future-internals",
+          "title": "Future 内部机制",
+          "summary": "从 Future trait 到 Waker，拆开 async/await 的糖衣",
+          "estimated_minutes": 210,
+          "lessons": [
+            {
+              "id": "lesson-01-01",
+              "slug": "01-future-trait",
+              "title": "Future trait 与 Poll 状态机",
+              "summary": "手动实现 Future，理解 poll 的三种返回与状态推进",
+              "estimated_minutes": 60,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-01-02",
+              "slug": "02-async-expand-pin",
+              "title": "async/await 展开与 Pin",
+              "summary": "编译器如何把 async 块变成状态机，为什么需要 Pin",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-01-03",
+              "slug": "03-waker-executor",
+              "title": "Waker 与执行器",
+              "summary": "任务如何被唤醒，执行器如何决定何时轮询",
+              "estimated_minutes": 75,
+              "depends_on": []
+            }
+          ]
+        },
+        {
+          "id": "module-02",
+          "dir": "02-runtime-mechanics",
+          "title": "运行时机制解剖",
+          "summary": "手写迷你执行器、定时器与 Reactor，理解 Tokio 底层模型",
+          "estimated_minutes": 225,
+          "lessons": [
+            {
+              "id": "lesson-02-01",
+              "slug": "04-mini-executor",
+              "title": "手写 100 行迷你执行器",
+              "summary": "把 Future、Waker、任务队列拼成一个能跑的执行器",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-02-02",
+              "slug": "05-timer-reactor",
+              "title": "定时器与 Reactor",
+              "summary": "实现 TimerFuture，理解事件如何转化为唤醒",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-02-03",
+              "slug": "06-nonblocking-io",
+              "title": "非阻塞 I/O 与 mio",
+              "summary": "epoll/kqueue 抽象与 Tokio 的 I/O 驱动模型",
+              "estimated_minutes": 75,
+              "depends_on": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage-02",
+      "title": "Tokio 实战",
+      "objective": "熟练使用 Tokio 核心 API，完成 TCP 协议编解码与取消安全设计",
+      "modules": [
+        {
+          "id": "module-03",
+          "dir": "03-tokio-core",
+          "title": "Tokio 核心工具箱",
+          "summary": "运行时配置、任务派生、并发组合与同步原语",
+          "estimated_minutes": 285,
+          "lessons": [
+            {
+              "id": "lesson-03-01",
+              "slug": "07-runtime-spawn",
+              "title": "Tokio 运行时与任务派生",
+              "summary": "运行时配置、#[tokio::main]、spawn 与 JoinHandle",
+              "estimated_minutes": 60,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-03-02",
+              "slug": "08-join-select",
+              "title": "并发组合：join! 与 select!",
+              "summary": "同时等待多个 Future，以及竞速与取消的语义",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-03-03",
+              "slug": "09-shared-state",
+              "title": "共享状态与同步原语",
+              "summary": "Arc 配合 tokio::sync，厘清与 std 同步原语的边界",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-03-04",
+              "slug": "10-channels",
+              "title": "通道与任务通信",
+              "summary": "mpsc、oneshot、watch、broadcast 的选型与陷阱",
+              "estimated_minutes": 75,
+              "depends_on": []
+            }
+          ]
+        },
+        {
+          "id": "module-04",
+          "dir": "04-network-io",
+          "title": "异步网络编程",
+          "summary": "TCP 读写、帧编解码、超时取消与阻塞边界",
+          "estimated_minutes": 285,
+          "lessons": [
+            {
+              "id": "lesson-04-01",
+              "slug": "11-tcp-basics",
+              "title": "Tokio TCP 与异步读写",
+              "summary": "TcpListener/TcpStream、split 与并发读写",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-04-02",
+              "slug": "12-codec-protocol",
+              "title": "编解码与长度前缀协议",
+              "summary": "处理粘包与半包，手写 Frame 编解码",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-04-03",
+              "slug": "13-timeout-cancel",
+              "title": "超时、重试与取消安全",
+              "summary": "timeout、select 取消语义与 cancel safety 陷阱",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-04-04",
+              "slug": "14-blocking-boundary",
+              "title": "阻塞边界与 spawn_blocking",
+              "summary": "识别会卡死运行时的代码，正确使用阻塞线程池",
+              "estimated_minutes": 60,
+              "depends_on": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage-03",
+      "title": "工程化与项目",
+      "objective": "构建健壮、可测试的并发服务，并完成最终项目",
+      "modules": [
+        {
+          "id": "module-05",
+          "dir": "05-robustness",
+          "title": "服务健壮性",
+          "summary": "优雅关闭、背压限流、错误处理与异步测试",
+          "estimated_minutes": 270,
+          "lessons": [
+            {
+              "id": "lesson-05-01",
+              "slug": "15-graceful-shutdown",
+              "title": "任务监督与优雅关闭",
+              "summary": "关闭信号、JoinSet 收尾与在途请求处理",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-05-02",
+              "slug": "16-backpressure",
+              "title": "背压与限流",
+              "summary": "bounded channel、Semaphore 与连接数上限",
+              "estimated_minutes": 75,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-05-03",
+              "slug": "17-errors-observability",
+              "title": "错误处理与可观测性",
+              "summary": "错误分层、tracing 日志与请求追踪",
+              "estimated_minutes": 60,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-05-04",
+              "slug": "18-async-testing",
+              "title": "异步测试与 mock 时间",
+              "summary": "#[tokio::test]、多线程测试与时间加速",
+              "estimated_minutes": 60,
+              "depends_on": []
+            }
+          ]
+        },
+        {
+          "id": "module-06",
+          "dir": "06-capstone",
+          "title": "项目冲刺",
+          "summary": "协议设计、核心实现与交付打磨，指向最终项目",
+          "estimated_minutes": 240,
+          "lessons": [
+            {
+              "id": "lesson-06-01",
+              "slug": "19-protocol-design",
+              "title": "需求分析与协议设计",
+              "summary": "确定命令集、帧格式与错误语义，拆解里程碑",
+              "estimated_minutes": 60,
+              "depends_on": []
+            },
+            {
+              "id": "lesson-06-02",
+              "slug": "20-core-implementation",
+              "title": "核心实现：连接与状态",
+              "summary": "多客户端并发、命令分发与共享存储",
+              "estimated_minutes": 90,
+              "depends_on": ["lesson-04-02"]
+            },
+            {
+              "id": "lesson-06-03",
+              "slug": "21-hardening",
+              "title": "打磨：超时、限流与优雅关闭",
+              "summary": "把工程化能力拼成可交付的完整服务",
+              "estimated_minutes": 90,
+              "depends_on": ["lesson-05-01", "lesson-05-02"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

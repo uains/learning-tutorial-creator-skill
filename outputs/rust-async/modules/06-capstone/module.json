@@ -1,0 +1,12 @@
+{
+  "id": "module-06",
+  "stage_id": "stage-03",
+  "title": "项目冲刺",
+  "summary": "协议设计、核心实现与交付打磨，指向最终项目",
+  "estimated_minutes": 240,
+  "lessons": [
+    { "id": "lesson-06-01", "title": "需求分析与协议设计", "file": "lessons/19-protocol-design.md" },
+    { "id": "lesson-06-02", "title": "核心实现：连接与状态", "file": "lessons/20-core-implementation.md" },
+    { "id": "lesson-06-03", "title": "打磨：超时、限流与优雅关闭", "file": "lessons/21-hardening.md" }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "format": "learning-skill",
+  "format_version": "1.0.0",
+  "id": "rust-async",
+  "version": "0.1.0",
+  "title": "Rust 异步编程教程",
+  "description": "从 Future 原理到 Tokio 实战，最终完成一个支持多客户端的并发键值服务器",
+  "author": { "name": "AI generated for learner", "homepage": null },
+  "license": "CC-BY-4.0",
+  "language": "zh-CN",
+  "audience": ["Rust Developers"],
+  "prerequisites": ["Rust 基础语法", "所有权与借用", "trait 与泛型", "基础的 async/await 使用经验"],
+  "estimated_duration": { "value": 20, "unit": "day" },
+  "competencies": ["rust.async", "rust.tokio", "rust.network-service"],
+  "roadmap": "roadmap.json",
+  "modules": [
+    "modules/01-future-internals/module.json",
+    "modules/02-runtime-mechanics/module.json",
+    "modules/03-tokio-core/module.json",
+    "modules/04-network-io/module.json",
+    "modules/05-robustness/module.json",
+    "modules/06-capstone/module.json"
+  ]
+}

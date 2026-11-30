@@ -1,0 +1,13 @@
+{
+  "id": "module-04",
+  "stage_id": "stage-02",
+  "title": "异步网络编程",
+  "summary": "TCP 读写、帧编解码、超时取消与阻塞边界",
+  "estimated_minutes": 285,
+  "lessons": [
+    { "id": "lesson-04-01", "title": "Tokio TCP 与异步读写", "file": "lessons/11-tcp-basics.md" },
+    { "id": "lesson-04-02", "title": "编解码与长度前缀协议", "file": "lessons/12-codec-protocol.md" },
+    { "id": "lesson-04-03", "title": "超时、重试与取消安全", "file": "lessons/13-timeout-cancel.md" },
+    { "id": "lesson-04-04", "title": "阻塞边界与 spawn_blocking", "file": "lessons/14-blocking-boundary.md" }
+  ]
+}

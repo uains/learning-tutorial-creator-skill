@@ -1,0 +1,100 @@
+[
+  {
+    "title": "Asynchronous Programming in Rust（官方异步书）",
+    "url": "https://rust-lang.github.io/async-book/",
+    "type": "official-doc",
+    "for": "module-01",
+    "why": "Future、Waker、执行器的权威入门，官方维护"
+  },
+  {
+    "title": "std::future::Future",
+    "url": "https://doc.rust-lang.org/std/future/trait.Future.html",
+    "type": "api-doc",
+    "for": "module-01",
+    "why": "poll 契约与 Output 语义的准确出处"
+  },
+  {
+    "title": "std::pin 模块文档",
+    "url": "https://doc.rust-lang.org/std/pin/index.html",
+    "type": "api-doc",
+    "for": "module-01",
+    "why": "自引用与 Pin 的官方解释，含图示"
+  },
+  {
+    "title": "std::task::Waker",
+    "url": "https://doc.rust-lang.org/std/task/struct.Waker.html",
+    "type": "api-doc",
+    "for": "module-01",
+    "why": "唤醒机制的标准接口与安全约定"
+  },
+  {
+    "title": "Tokio tutorial",
+    "url": "https://tokio.rs/tokio/tutorial",
+    "type": "official-tutorial",
+    "for": "module-03",
+    "why": "spawn、shared state、channels、select 的官方动手教程"
+  },
+  {
+    "title": "Tokio I/O 章节",
+    "url": "https://tokio.rs/tokio/tutorial/io",
+    "type": "official-tutorial",
+    "for": "module-04",
+    "why": "AsyncRead/AsyncWrite 与 framed 读写的讲解"
+  },
+  {
+    "title": "Tokio Framing 章节",
+    "url": "https://tokio.rs/tokio/tutorial/framing",
+    "type": "official-tutorial",
+    "for": "module-04",
+    "why": "长度前缀协议与编解码器实现参考"
+  },
+  {
+    "title": "Tokio 优雅关闭指南",
+    "url": "https://tokio.rs/tokio/topics/shutdown",
+    "type": "official-guide",
+    "for": "module-05",
+    "why": "watch/JoinSet/超时等待关闭的标准模式"
+  },
+  {
+    "title": "Tokio 与同步代码桥接",
+    "url": "https://tokio.rs/tokio/topics/bridging",
+    "type": "official-guide",
+    "for": "module-04",
+    "why": "spawn_blocking 与阻塞边界的最佳实践"
+  },
+  {
+    "title": "Tokio 测试指南",
+    "url": "https://tokio.rs/tokio/topics/testing",
+    "type": "official-guide",
+    "for": "module-05",
+    "why": "#[tokio::test] 与多线程/时间控制的测试写法"
+  },
+  {
+    "title": "tokio::sync 模块文档",
+    "url": "https://docs.rs/tokio/latest/tokio/sync/index.html",
+    "type": "api-doc",
+    "for": "module-03",
+    "why": "Mutex、RwLock、mpsc/oneshot/watch/broadcast 的准确签名"
+  },
+  {
+    "title": "mio crate 文档",
+    "url": "https://docs.rs/mio/latest/mio/",
+    "type": "api-doc",
+    "for": "module-02",
+    "why": "Tokio I/O 驱动底层的非阻塞事件库"
+  },
+  {
+    "title": "bytes crate 文档",
+    "url": "https://docs.rs/bytes/latest/bytes/",
+    "type": "api-doc",
+    "for": "module-04",
+    "why": "零拷贝 Bytes/BytesMut，编解码常用"
+  },
+  {
+    "title": "tracing crate 文档",
+    "url": "https://docs.rs/tracing/latest/tracing/",
+    "type": "api-doc",
+    "for": "module-05",
+    "why": "结构化日志与 span 追踪"
+  }
+]

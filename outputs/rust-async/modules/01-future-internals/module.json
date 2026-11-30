@@ -1,0 +1,12 @@
+{
+  "id": "module-01",
+  "stage_id": "stage-01",
+  "title": "Future 内部机制",
+  "summary": "从 Future trait 到 Waker，拆开 async/await 的糖衣",
+  "estimated_minutes": 210,
+  "lessons": [
+    { "id": "lesson-01-01", "title": "Future trait 与 Poll 状态机", "file": "lessons/01-future-trait.md" },
+    { "id": "lesson-01-02", "title": "async/await 展开与 Pin", "file": "lessons/02-async-expand-pin.md" },
+    { "id": "lesson-01-03", "title": "Waker 与执行器", "file": "lessons/03-waker-executor.md" }
+  ]
+}
