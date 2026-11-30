@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 620" width="880" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">Learning Tutorial Creator 对话演示</title>
+  <desc id="desc">用户输入学习目标，AI 检索教程合集、询问基础与时间，生成学习路线，并开始逐课学习。</desc>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
+    .bg { fill: #ffffff; }
+    .panel { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1; }
+    .ai-bubble { fill: #f2f4f7; }
+    .ai-text { fill: #1f2328; }
+    .user-bubble { fill: #1f6feb; }
+    .user-text { fill: #ffffff; }
+    .muted { fill: #59636e; }
+    .strong { fill: #1f2328; font-weight: 600; }
+    .track { fill: #d0d7de; }
+    .fillbar { fill: #1f6feb; }
+    .card { fill: #ffffff; stroke: #d0d7de; stroke-width: 1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; }
+      .panel { fill: #161b22; stroke: #30363d; }
+      .ai-bubble { fill: #21262d; }
+      .ai-text { fill: #e6edf3; }
+      .user-bubble { fill: #1f6feb; }
+      .user-text { fill: #ffffff; }
+      .muted { fill: #9198a1; }
+      .strong { fill: #e6edf3; }
+      .track { fill: #30363d; }
+      .fillbar { fill: #4493f8; }
+      .card { fill: #0d1117; stroke: #30363d; }
+    }
+  </style>
+
+  <rect class="bg" width="880" height="620"/>
+
+  <!-- window chrome -->
+  <rect class="panel" x="0" y="0" width="880" height="44" rx="0"/>
+  <circle cx="26" cy="22" r="6" fill="#ff5f56"/>
+  <circle cx="48" cy="22" r="6" fill="#ffbd2e"/>
+  <circle cx="70" cy="22" r="6" fill="#27c93f"/>
+  <text class="muted" x="440" y="27" font-size="14" text-anchor="middle">learning-tutorial-creator</text>
+
+  <!-- scene 1: user goal -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.019;0.035;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.019;0.035;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="user-bubble" x="686" y="60" width="170" height="40" rx="14"/>
+      <text class="user-text" x="706" y="86" font-size="15">Rust 异步学习教程</text>
+    </g>
+  </g>
+
+  <!-- scene 2: AI finds existing tutorial -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.096;0.112;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.096;0.112;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="ai-bubble" x="24" y="112" width="430" height="64" rx="14"/>
+      <text class="ai-text" x="44" y="136" font-size="15">合集里已有《Rust 异步编程教程》（6 模块 / 21 课）。</text>
+      <text class="ai-text" x="44" y="160" font-size="15">直接用它，还是按你的情况新建？</text>
+    </g>
+  </g>
+
+  <!-- scene 3: user creates new -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.192;0.208;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.192;0.208;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="user-bubble" x="766" y="188" width="90" height="40" rx="14"/>
+      <text class="user-text" x="786" y="214" font-size="15">新建</text>
+    </g>
+  </g>
+
+  <!-- scene 4: AI asks about the learner -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.254;0.269;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.254;0.269;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="ai-bubble" x="24" y="240" width="400" height="40" rx="14"/>
+      <text class="ai-text" x="44" y="266" font-size="15">动手前确认三点：当前基础、每天时间、期望成果？</text>
+    </g>
+  </g>
+
+  <!-- scene 5: learner answers -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.338;0.354;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.338;0.354;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="user-bubble" x="486" y="292" width="370" height="64" rx="14"/>
+      <text class="user-text" x="506" y="316" font-size="15">会 Rust 基础和所有权，没写过异步；</text>
+      <text class="user-text" x="506" y="340" font-size="15">每天 2 小时，两周；想做一个并发 TCP 服务</text>
+    </g>
+  </g>
+
+  <!-- scene 6: roadmap generated -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.438;0.454;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.438;0.454;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="ai-bubble" x="24" y="368" width="430" height="64" rx="14"/>
+      <text class="ai-text" x="44" y="392" font-size="15">已生成路线：3 阶段 / 5 模块 / 18 课，约 26 小时。</text>
+      <text class="ai-text" x="44" y="416" font-size="15">最终项目：并发 TCP 服务。从第 1 课开始吗？</text>
+    </g>
+  </g>
+
+  <!-- scene 7: start -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.531;0.546;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.531;0.546;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="user-bubble" x="766" y="444" width="90" height="40" rx="14"/>
+      <text class="user-text" x="786" y="470" font-size="15">开始</text>
+    </g>
+  </g>
+
+  <!-- scene 8: lesson card with progress -->
+  <g>
+    <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.585;0.6;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+    <g transform="translate(0,6)">
+      <animateTransform attributeName="transform" type="translate" values="0 6;0 6;0 0;0 0;0 0;0 0" keyTimes="0;0.585;0.6;0.915;0.954;1" dur="26s" repeatCount="indefinite"/>
+      <rect class="card" x="24" y="496" width="520" height="104" rx="14"/>
+      <text class="muted" x="44" y="524" font-size="13">第 1 课 · 45 分钟</text>
+      <text class="strong" x="44" y="550" font-size="17">线程、阻塞与 Future</text>
+      <rect class="track" x="44" y="566" width="240" height="8" rx="4"/>
+      <rect class="fillbar" x="44" y="566" width="0" height="8" rx="4">
+        <animate attributeName="width" values="0;0;13.3;13.3" keyTimes="0;0.6;0.64;1" dur="26s" repeatCount="indefinite"/>
+      </rect>
+      <text class="muted" x="300" y="575" font-size="13">1 / 18 课</text>
+    </g>
+  </g>
+</svg>
