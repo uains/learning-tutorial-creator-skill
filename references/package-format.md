@@ -9,7 +9,7 @@ Markdown 供人阅读，JSON 提供结构化元数据，便于以后导入平台
 
 ```text
 awesome/
-├── README.md                # 教程索引（贡献新教程时加一行）
+├── README.md                # 教程索引（由 scripts/tutorial.cjs index 生成）
 └── <tutorial-slug>/
     ├── learning-skill.json      # 清单：教程元信息（创建时生成）
     ├── README.md                # 入口：概览 + 学习路线 + 进度勾选
@@ -40,6 +40,7 @@ awesome/
   "tutorial": {
     "id": "rust-async",
     "title": "Rust 异步编程教程",
+    "tagline": "从 Future 到 Tokio，实现并发网络服务",
     "language": "zh-CN",
     "goal": "能够使用 Tokio 独立实现一个简单的异步任务调度器",
     "audience": "掌握 Rust 基础的后端开发者",
@@ -87,6 +88,8 @@ awesome/
 ```
 
 `depends_on` 只写跨模块或非顺序的依赖；默认顺序已隐含前一课。
+
+`tagline` 可选，供合集索引显示一句话主题；缺省时索引使用 `goal`。
 
 ## learning-skill.json
 
@@ -151,7 +154,15 @@ awesome/
 4. 学习路线表：`阶段 | 模块 | 课 | 时长 | 状态`，状态用 `[ ]` / `[x]` / `[~]`（跳过）
 5. 如何使用：对 AI 说“下一课”继续学习
 
-每完成或跳过一课时同步更新勾选。
+路线表与总时长行放在 `<!-- progress:start -->` 与 `<!-- progress:end -->` 之间，由 `scripts/tutorial.cjs render <tutorial-dir>` 从 `roadmap.json` 与 `progress.json` 生成（阶段列自动加中文序号），不要手动编辑。每完成或跳过一课后重新运行 `render` 同步勾选。
+
+## 教程索引（awesome/README.md）
+
+索引表放在 `<!-- tutorials:start -->` 与 `<!-- tutorials:end -->` 之间，由 `scripts/tutorial.cjs index <awesome-dir>` 扫描各子目录的 `roadmap.json` 生成，不要手动编辑：
+
+- 主题取 `tutorial.tagline`，缺省用 `tutorial.goal`。
+- 难度由 `learner_profile.level` 映射（beginner → 入门，intermediate → 中级，advanced → 高级）。
+- 规模与时长由 `stages` / `modules` / `lessons` 与 `estimated_minutes` 统计。
 
 ## progress.json
 

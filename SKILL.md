@@ -18,7 +18,7 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 
 本 Skill 目录下的资源：
 
-- `scripts/tutorial.cjs`：路线校验、进度初始化与推进（Node.js，无依赖）。运行时使用 Skill 目录的绝对路径。
+- `scripts/tutorial.cjs`：路线校验、进度初始化与推进、README 路线表与合集索引渲染（Node.js，无依赖）。运行时使用 Skill 目录的绝对路径。
 - `references/package-format.md`：输出目录、`roadmap.json`、`learning-skill.json`、`module.json`、`README.md` 格式。**创建教程前必读。**
 - `references/lesson-schema.md`：课文件模板、章节要求、质量规则、最终项目格式。**生成课内容前必读。**
 
@@ -50,7 +50,7 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 
 1. 教程目录已位于 `awesome/<tutorial-slug>/` 时无需移动。
 2. 确认目录内没有 `progress.json`（已在 `.gitignore` 中，不会误提交）。
-3. 在 `awesome/README.md` 的教程列表中加一行（教程、主题、难度、规模、预计时长、入口链接）。
+3. 运行 `node <skill-dir>/scripts/tutorial.cjs index <skill-dir>/awesome` 重新生成 `awesome/README.md` 的教程索引表。
 4. 提交并推送分支，发起 PR。
 
 ## 流程 A：创建新教程
@@ -62,8 +62,8 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
    - 粒度：每课 30-90 分钟；每模块 3-6 课；每阶段 2-5 模块，并有阶段目标。
    - 阶段之间层层递进，最后一个阶段指向最终项目。
    - 规模与学习者时间预算匹配。
-4. **写骨架文件**（按 `references/package-format.md`）：`learning-skill.json`、`roadmap.json`、`README.md`、每个 `modules/NN-xxx/module.json`、`assessments/final-project.md`、`resources/resources.json`。此步不创建任何 `lessons/*.md`。
-5. **校验并初始化进度**：`node <skill-dir>/scripts/tutorial.cjs init <tutorial-dir>`。报错则修正 `roadmap.json` 后重跑。
+4. **写骨架文件**（按 `references/package-format.md`）：`learning-skill.json`、`roadmap.json`、`README.md`、每个 `modules/NN-xxx/module.json`、`assessments/final-project.md`、`resources/resources.json`。此步不创建任何 `lessons/*.md`；`README.md` 的路线表留在 `<!-- progress:start -->` / `<!-- progress:end -->` 标记之间，内容由脚本生成。
+5. **校验并初始化进度**：`node <skill-dir>/scripts/tutorial.cjs init <tutorial-dir>`，再运行 `render <tutorial-dir>` 生成 README 路线表。报错则修正 `roadmap.json` 后重跑。
 6. **展示路线**：阶段 → 模块 → 课的表格（标题、一句话简介、时长），附总时长与最终项目。只展示，不展开正文。
 7. 询问：“从第 1 课开始吗？”
 
@@ -77,7 +77,7 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
    - 查看上一课的 `self_rating` 与 `feedback`（在 `progress.json` 中）：评分 ≤ 2 或有明确卡点时，在本课“前置知识”里加一段针对性回顾。
 4. **呈现**：给出文件链接，在对话中展示正文，并说明“学完告诉我，我们做完成检查后进入下一课”。
 5. **完成检查**（用户表示学完时）：询问练习是否完成、自评 1-5、卡点或反馈。用户说“直接下一课”则跳过。
-6. `node <skill-dir>/scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> --rating <1-5> --feedback "<反馈>"`（`--rating`、`--feedback` 可省略）。然后更新 `README.md` 路线表勾选。
+6. `node <skill-dir>/scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> --rating <1-5> --feedback "<反馈>"`（`--rating`、`--feedback` 可省略），再运行 `render <tutorial-dir>` 更新 README 勾选。课文件未生成时脚本会拒绝；用户离线学习时可加 `--force`。
 7. 展示进度（`percent_done`、当前阶段），询问：“继续下一课吗？”确认后再回到第 1 步。
 
 ## 流程 C：继续学习（跨会话或复用合集教程）
@@ -95,7 +95,7 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 
 **重新生成某课**：按用户反馈（太难、太浅、换个角度、更多示例）重写同一文件，保持 `id` 与文件路径不变，不重置进度。
 
-**调整路线**：编辑 `roadmap.json`（增删课、改顺序、改依赖），同步 `module.json` 与 `README.md`，然后运行 `init` 同步 `progress.json`。不要改动已完成课的 `id`；删除课会丢失其进度记录，先告知用户。
+**调整路线**：编辑 `roadmap.json`（增删课、改顺序、改依赖），同步 `module.json` 与 `README.md`，然后运行 `init` 同步 `progress.json`、运行 `render` 更新路线表。不要改动已完成课的 `id`；删除课会丢失其进度记录，先告知用户。
 
 **跳过某课**：`node <skill-dir>/scripts/tutorial.cjs skip <tutorial-dir> <lesson-id>`。
 
@@ -112,7 +112,8 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 - 未经用户确认就生成下一课。
 - 手动编辑 `progress.json`。
 - 把 `progress.json` 提交到 git 或随教程分享。
-- 修改 `roadmap.json` 后不运行 `init`。
+- 修改 `roadmap.json` 后不运行 `init` 与 `render`。
+- 手动编辑 README 中由 `render` / `index` 生成的路线表或教程索引表。
 - 把整课内容重复输出多次（展示一次即可，之后给链接）。
 
 ## 脚本命令
@@ -121,8 +122,10 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 node <skill-dir>/scripts/tutorial.cjs init     <tutorial-dir>
 node <skill-dir>/scripts/tutorial.cjs status   <tutorial-dir>
 node <skill-dir>/scripts/tutorial.cjs next     <tutorial-dir>
-node <skill-dir>/scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> [--rating 1-5] [--feedback "..."]
+node <skill-dir>/scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> [--rating 1-5] [--feedback "..."] [--force]
 node <skill-dir>/scripts/tutorial.cjs skip     <tutorial-dir> <lesson-id>
+node <skill-dir>/scripts/tutorial.cjs render   <tutorial-dir>
+node <skill-dir>/scripts/tutorial.cjs index    <awesome-dir>
 ```
 
-输出为 JSON：`total`、`done`、`skipped`、`pending`、`percent_done`、`finished`、`current`（含 `id`、`title`、`path`、`file_exists`、`unmet_dependencies`）、`by_stage`。出错时输出 `{"error": "..."}` 并以非零退出。
+输出为 JSON：`total`、`done`、`skipped`、`pending`、`percent_done`、`finished`、`current`（含 `id`、`title`、`path`、`file_exists`、`unmet_dependencies`）、`by_stage`；`render` 额外返回 `readme`，`index` 返回 `index_file` 与 `tutorials`。出错时输出 `{"error": "..."}` 并以非零退出。

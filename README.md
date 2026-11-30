@@ -8,7 +8,10 @@
 
 ![Agent Skill](https://img.shields.io/badge/format-Agent%20Skill-6f42c1)
 ![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A518-339933?logo=node.js&logoColor=white)
+![License](https://img.shields.io/badge/license-MIT-blue)
 ![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen)
+
+<sub><a href="README.en.md">English</a> · 中文</sub>
 
 [快速开始](#快速开始) · [教程合集](awesome/README.md) · [工作原理](#工作原理) · [贡献教程](#贡献教程)
 
@@ -83,6 +86,7 @@ AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
 | **完成检查** | 每课结束时检查练习、自评与卡点；前一课自评 ≤ 2 或有明确卡点时，下一课自动加入针对性回顾 |
 | **跨会话继续** | 进度保存在 `progress.json`，新会话先读状态，已生成的课直接呈现，不重复生成 |
 | **结构化路线** | 路线存为 `roadmap.json`，支持依赖关系与循环检测，可随时增删课、调整顺序 |
+| **文档自动生成** | README 路线表勾选与合集索引由脚本生成，避免手动修改出错 |
 | **Learning OS 对齐** | 产物结构遵循 Learning OS 的 Learning Skill Package Format，可直接导入平台 |
 | **零依赖** | 进度管理脚本为单个 Node.js 文件，任何装有 Node.js 的环境都能运行 |
 
@@ -180,7 +184,7 @@ Rust 异步学习教程
 学完的教程欢迎合并回仓库，供他人直接复用：
 
 1. 教程目录放到 `awesome/<tutorial-slug>/`（目录名小写、连字符；不含 `progress.json`，已被 git 忽略）。
-2. 在 `awesome/README.md` 的教程列表加一行。
+2. 运行 `node scripts/tutorial.cjs index awesome` 重新生成合集索引表。
 3. 提交并推送分支，发起 PR。
 
 要求：内容原创或已获授权；参考资料为真实可访问的链接；不提交个人进度、日志或私人数据。
@@ -234,24 +238,32 @@ awesome/<tutorial-slug>/
 node scripts/tutorial.cjs init     <tutorial-dir>   # 校验路线并初始化进度
 node scripts/tutorial.cjs status   <tutorial-dir>   # 查看进度
 node scripts/tutorial.cjs next     <tutorial-dir>   # 获取下一课
-node scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> [--rating 1-5] [--feedback "..."]
+node scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> [--rating 1-5] [--feedback "..."] [--force]
 node scripts/tutorial.cjs skip     <tutorial-dir> <lesson-id>
+node scripts/tutorial.cjs render   <tutorial-dir>   # 重新生成 README 路线表勾选
+node scripts/tutorial.cjs index    <awesome-dir>    # 重新生成合集索引
 ```
 
-输出为 JSON，包含 `total`、`done`、`percent_done`、`current`（课路径、是否已生成、未满足的前置条件）等字段。
+输出为 JSON，包含 `total`、`done`、`percent_done`、`current`（课路径、是否已生成、未满足的前置条件）等字段。`complete` 默认要求课文件已生成，离线学习时可加 `--force`。
 
 ## 目录
 
 ```text
 learning-tutorial-creator-skill/
 ├── SKILL.md                        # 主流程：创建 / 逐课 / 继续 / 辅导调整
+├── README.md / README.en.md        # 中文 / English
+├── LICENSE                         # MIT
 ├── references/
 │   ├── package-format.md           # 教程包与各 JSON 文件格式
 │   └── lesson-schema.md            # 单课模板、章节要求与质量规则
 ├── scripts/
-│   └── tutorial.cjs                # 路线校验与进度管理
+│   └── tutorial.cjs                # 路线校验、进度管理与文档生成
+├── tests/
+│   └── tutorial.test.cjs           # 脚本测试（node --test）
 ├── assets/
 │   └── demo.svg                    # README 演示动画
+├── .github/
+│   └── workflows/ci.yml            # 测试与生成物一致性检查
 ├── adapters/
 │   ├── cursor/learning-tutorial-creator.mdc   # Cursor 规则
 │   └── AGENTS.md                              # AGENTS.md 环境适配片段
@@ -296,6 +308,12 @@ learning-tutorial-creator-skill/
 可以。`learning-skill.json` 中的 `license` 字段可自行修改，默认 `CC-BY-4.0`；也欢迎按贡献流程合并进 `awesome/`。
 
 </details>
+
+## 许可证
+
+- Skill 代码、脚本与文档：[MIT](LICENSE)。
+- `awesome/` 中的教程内容：默认 CC-BY-4.0，每份教程可在 `learning-skill.json` 的 `license` 字段中调整。
+- 你自己生成的教程：可自行选择许可，发布前确认引用资料的使用条款。
 
 ## 设计说明
 

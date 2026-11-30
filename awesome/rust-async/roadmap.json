@@ -3,6 +3,7 @@
   "tutorial": {
     "id": "rust-async",
     "title": "Rust 异步编程教程",
+    "tagline": "从 Future 到 Tokio，实现并发网络服务",
     "language": "zh-CN",
     "goal": "能够用 Tokio 独立实现一个支持多客户端并发、协议编解码、超时与优雅关闭的网络服务",
     "audience": "写过简单 async/await 代码、想补齐原理并做真实网络服务的 Rust 开发者",

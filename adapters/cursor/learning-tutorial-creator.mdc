@@ -10,5 +10,5 @@ alwaysApply: false
 2. 创建教程前先检索 `<skill-dir>/awesome/README.md`：主题相同或覆盖目标相近时，提议直接复用已有教程，用户确认后再新建。
 3. 创建阶段只生成路线骨架（阶段 → 模块 → 课的标题、一句话简介、时长），不生成任何课正文。
 4. 每次只生成当前一课；用户学完并确认后才生成下一课。
-5. 路线校验和进度管理使用 `node <skill-dir>/scripts/tutorial.cjs`（init / status / next / complete / skip），不要手动编辑 `progress.json`。
+5. 路线校验和进度管理使用 `node <skill-dir>/scripts/tutorial.cjs`（init / status / next / complete / skip / render / index），不要手动编辑 `progress.json`，也不要手改 README 中由 `render` / `index` 生成的路线表与索引表。
 6. 教程默认输出到 `<skill-dir>/awesome/<tutorial-slug>/`，用户指定目录时以用户为准；`progress.json` 不提交、不分享。

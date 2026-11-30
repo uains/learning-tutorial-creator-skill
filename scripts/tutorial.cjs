@@ -5,6 +5,12 @@ const fs = require('fs');
 const path = require('path');
 
 const PROGRESS_FILE = 'progress.json';
+const PROGRESS_START = '<!-- progress:start -->';
+const PROGRESS_END = '<!-- progress:end -->';
+const INDEX_START = '<!-- tutorials:start -->';
+const INDEX_END = '<!-- tutorials:end -->';
+const STATUS_MARK = { pending: '[ ]', done: '[x]', skipped: '[~]' };
+const LEVEL_LABEL = { beginner: '入门', intermediate: '中级', advanced: '高级' };
 
 function fail(message) {
   process.stdout.write(JSON.stringify({ error: message }) + '\n');
@@ -185,29 +191,131 @@ function summarize(ctx) {
 }
 
 function parseArgs(argv) {
-  const args = { _: [], rating: null, feedback: null };
+  const args = { _: [], rating: null, feedback: null, force: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--rating') args.rating = argv[++i];
     else if (a === '--feedback') args.feedback = argv[++i];
+    else if (a === '--force') args.force = true;
     else args._.push(a);
   }
   return args;
 }
 
+function cnNumber(n) {
+  const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  if (n < 10) return digits[n];
+  if (n === 10) return '十';
+  if (n < 20) return `十${digits[n % 10]}`;
+  return `${digits[Math.floor(n / 10)]}十${n % 10 ? digits[n % 10] : ''}`;
+}
+
+function cell(value) {
+  return String(value === undefined || value === null ? '' : value).replace(/\|/g, '\\|');
+}
+
+function replaceBlock(file, start, end, block) {
+  const text = fs.readFileSync(file, 'utf8');
+  const a = text.indexOf(start);
+  const b = text.indexOf(end, a + start.length);
+  if (a === -1 || b === -1) fail(`missing ${start} / ${end} markers in ${path.basename(file)}`);
+  fs.writeFileSync(file, `${text.slice(0, a + start.length)}\n${block}\n${text.slice(b)}`);
+}
+
+function stageLabel(stage, index) {
+  return /^[一二三四五六七八九十]+、/.test(stage.title) ? stage.title : `${cnNumber(index + 1)}、${stage.title}`;
+}
+
+function hoursText(minutes) {
+  return minutes >= 60 ? `约 ${Math.round(minutes / 60)} 小时` : `${minutes} 分钟`;
+}
+
+function countLessons(roadmap) {
+  return flatten(roadmap).length;
+}
+
+function renderTutorial(ctx) {
+  const { dir, roadmap, progress } = ctx;
+  const rows = flatten(roadmap);
+  const statusOf = (id) => (progress && progress.lessons[id] && progress.lessons[id].status) || 'pending';
+  const lines = ['| 阶段 | 模块 | 课 | 时长 | 状态 |', '|---|---|---|---|---|'];
+  rows.forEach((row, index) => {
+    const label = stageLabel(row.stage, roadmap.stages.indexOf(row.stage));
+    const mark = STATUS_MARK[statusOf(row.lesson.id)] || STATUS_MARK.pending;
+    lines.push(`| ${cell(label)} | ${cell(row.module.title)} | ${index + 1}. ${cell(row.lesson.title)} | ${cell(row.lesson.estimated_minutes)} | ${mark} |`);
+  });
+  const minutes = roadmap.tutorial.estimated_minutes || rows.reduce((n, r) => n + (r.lesson.estimated_minutes || 0), 0);
+  const profile = roadmap.tutorial.learner_profile || {};
+  let total = `总时长约 ${minutes} 分钟（${hoursText(minutes)}）`;
+  if (profile.minutes_per_day && profile.days) {
+    total += `，按每天 ${profile.minutes_per_day} 分钟计约 ${profile.days} 天`;
+  }
+  lines.push('', `${total}。`);
+
+  const readme = path.join(dir, 'README.md');
+  replaceBlock(readme, PROGRESS_START, PROGRESS_END, lines.join('\n'));
+  const done = rows.filter((r) => statusOf(r.lesson.id) === 'done').length;
+  const skipped = rows.filter((r) => statusOf(r.lesson.id) === 'skipped').length;
+  return { readme, total: rows.length, done, skipped, pending: rows.length - done - skipped };
+}
+
+function renderIndex(awesomeDir) {
+  const slugs = fs.readdirSync(awesomeDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(awesomeDir, entry.name, 'roadmap.json')))
+    .map((entry) => entry.name)
+    .sort();
+  if (!slugs.length) fail(`no tutorials found under ${awesomeDir}`);
+
+  const lines = ['| 教程 | 主题 | 难度 | 规模 | 预计时长 | 入口 |', '|---|---|---|---|---|---|'];
+  const tutorials = [];
+  for (const slug of slugs) {
+    const roadmap = readJSON(path.join(awesomeDir, slug, 'roadmap.json'));
+    const errors = validateRoadmap(roadmap);
+    if (errors.length) fail(`invalid roadmap for ${slug}: ${errors.join('; ')}`);
+    const tutorial = roadmap.tutorial;
+    const modules = roadmap.stages.reduce((n, stage) => n + stage.modules.length, 0);
+    const lessons = countLessons(roadmap);
+    const level = (tutorial.learner_profile && tutorial.learner_profile.level) || '';
+    const minutes = tutorial.estimated_minutes || 0;
+    lines.push(
+      `| ${cell(tutorial.title)} | ${cell(tutorial.tagline || tutorial.goal)} | ${cell(LEVEL_LABEL[level] || level || '—')} ` +
+      `| ${roadmap.stages.length} 阶段 / ${modules} 模块 / ${lessons} 课 | ${minutes ? hoursText(minutes) : '—'} | [${slug}](${slug}/README.md) |`
+    );
+    tutorials.push({ id: tutorial.id, title: tutorial.title, slug });
+  }
+
+  const indexFile = path.join(awesomeDir, 'README.md');
+  replaceBlock(indexFile, INDEX_START, INDEX_END, lines.join('\n'));
+  return { index_file: indexFile, tutorials };
+}
+
+const USAGE = [
+  'node tutorial.cjs <init|status|next|complete|skip|render> <tutorial-dir> [lesson-id] [--rating 1-5] [--feedback "..."] [--force]',
+  'node tutorial.cjs index <awesome-dir>',
+].join('\n');
+
 const args = parseArgs(process.argv.slice(2));
 const [command, target, lessonId] = args._;
 
-if (!command) {
-  fail('usage: tutorial.cjs <init|status|next|complete|skip> <tutorial-dir> [lesson-id] [--rating 1-5] [--feedback "..."]');
+if (!command) fail(`usage: ${USAGE}`);
+if (!['init', 'status', 'next', 'complete', 'skip', 'render', 'index'].includes(command)) {
+  fail(`unknown command: ${command}`);
 }
-if (!['init', 'status', 'next', 'complete', 'skip'].includes(command)) fail(`unknown command: ${command}`);
-if (!target) fail('tutorial directory is required');
-
+if (!target) fail('directory is required');
 const dir = path.resolve(target);
 if (!fs.existsSync(dir)) fail(`directory not found: ${dir}`);
 
+if (command === 'index') {
+  emit({ ok: true, command, ...renderIndex(dir) });
+}
+
 const roadmap = loadRoadmap(dir);
+
+if (command === 'render') {
+  const progressFile = path.join(dir, PROGRESS_FILE);
+  const progress = fs.existsSync(progressFile) ? readJSON(progressFile) : null;
+  emit({ ok: true, command, tutorial_id: roadmap.tutorial.id, ...renderTutorial({ dir, roadmap, progress }) });
+}
 
 if (command === 'init') {
   const rows = flatten(roadmap);
@@ -243,6 +351,10 @@ if (command === 'complete' || command === 'skip') {
   if (entry.status !== 'pending') fail(`lesson ${lessonId} is already ${entry.status}`);
 
   if (command === 'complete') {
+    const relative = lessonPath(row.module, row.lesson);
+    if (!args.force && !fs.existsSync(path.join(dir, relative))) {
+      fail(`lesson ${lessonId} is not generated yet (${relative}); generate it first, or pass --force`);
+    }
     if (!ctx.progress.started_at) ctx.progress.started_at = new Date().toISOString();
     for (const dep of row.lesson.depends_on || []) {
       if (ctx.progress.lessons[dep].status === 'pending') fail(`lesson ${lessonId} has unfinished prerequisite: ${dep}`);
