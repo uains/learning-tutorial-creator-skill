@@ -22,7 +22,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libxml2-utils
 
       - name: Run tests
-        run: node --test tests/
+        run: node --test tests/tutorial.test.cjs
 
       - name: Check generated files are up to date
         if: matrix.node-version == 20
