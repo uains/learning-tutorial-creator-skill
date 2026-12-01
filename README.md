@@ -29,12 +29,16 @@
 
 ## 演示
 
-<img src="assets/demo.svg" alt="演示：说出一句话目标，AI 检索合集、确认基础与时间、生成路线，然后逐课学习" width="880">
-
-<details>
-<summary><b>完整对话文本</b></summary>
-
-```text
+<table>
+  <tr>
+    <td width="46%" valign="top">
+      <img src="assets/demo.svg" alt="演示：说出一句话目标，AI 检索合集、确认基础与时间、生成路线，然后逐课学习" width="100%">
+      <sub>一句话目标 → 检索合集 → 确认基础与时间 → 生成路线 → 逐课学习</sub>
+    </td>
+    <td width="54%" valign="top">
+      <details open>
+        <summary><b>完整对话文本</b>（点击可收起）</summary>
+        <pre>
 你：Rust 异步学习教程
 
 AI：合集里已有《Rust 异步编程教程》（3 阶段 / 6 模块 / 21 课，约 25 小时，
@@ -71,13 +75,14 @@ AI：完成检查：练习做了吗？自评 1-5？有卡点吗？
 
 你：做了，3 分，poll 还不太懂
 
-AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
-```
+AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？</pre>
+      </details>
+    </td>
+  </tr>
+</table>
 
 > [!NOTE]
 > 新建教程时，AI 会一次性询问三个问题（当前基础、可投入时间、期望成果），也可以直接说“用默认值生成”。
-
-</details>
 
 ---
 
