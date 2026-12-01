@@ -421,8 +421,22 @@ test('SKILL.md metadata and demo.svg are valid', (t) => {
   const skill = fs.readFileSync(path.join(REPO, 'SKILL.md'), 'utf8');
   const name = skill.match(/^name: (.+)$/m)[1].trim();
   const description = skill.match(/^description: (.+)$/m)[1].trim();
-  assert.equal(name, path.basename(REPO));
+
+  // Agent Skill 规范：name 为小写 kebab-case，且与安装时的 Skill 目录名一致
+  // （.claude/skills/<name>/）。GitHub 的仓库/克隆目录名与 Skill 名是两回事，
+  // 因此不做 basename 断言。
+  assert.match(name, /^[a-z0-9]+(-[a-z0-9]+)*$/, 'name must be kebab-case');
+  assert.ok(name.length > 0 && name.length <= 64, 'name must be 1-64 chars');
   assert.ok(description.length > 0 && description.length <= 1024);
+
+  // 适配器与文档引用的 Skill 名应与 frontmatter 一致
+  const cursorRule = fs.readFileSync(
+    path.join(REPO, 'adapters', 'cursor', 'learning-tutorial-creator.mdc'),
+    'utf8'
+  );
+  assert.ok(cursorRule.includes(name), 'cursor adapter should reference the skill name');
+  const readme = fs.readFileSync(path.join(REPO, 'README.md'), 'utf8');
+  assert.ok(readme.includes(name), 'README install snippet should reference the skill name');
 
   const check = spawnSync('xmllint', ['--noout', path.join(REPO, 'assets', 'demo.svg')], { encoding: 'utf8' });
   if (check.error && check.error.code === 'ENOENT') t.skip('xmllint not installed');
