@@ -105,6 +105,20 @@ AI: Noted. Lesson 2 will include a targeted recap on poll. Continue to the next 
 
 ### 1. Install
 
+**One-line installer** (asks for the target location, directory name and install mode; also supports non-interactive arguments `sh install.sh [location] [name] [1|2]` — review the script before running):
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/uains/learning-tutorial-creator-skill/main/install.sh | sh
+```
+
+```powershell
+# Windows PowerShell 5.1+
+irm https://raw.githubusercontent.com/uains/learning-tutorial-creator-skill/main/install.ps1 | iex
+```
+
+Manual methods below:
+
 <details>
 <summary><b>Skill only (recommended, skips the tutorial collection)</b></summary>
 
@@ -297,6 +311,7 @@ learning-tutorial-creator-skill/
 ├── SKILL.md                        # Main workflow: create / per-lesson / resume / tutoring
 ├── README.md / README.en.md        # 中文 / English
 ├── LICENSE                         # MIT
+├── install.sh / install.ps1        # One-line installers (macOS·Linux / Windows)
 ├── references/
 │   ├── package-format.md           # Tutorial package and JSON file formats
 │   └── lesson-schema.md            # Lesson template, section requirements, quality rules

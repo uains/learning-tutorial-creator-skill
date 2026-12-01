@@ -108,6 +108,20 @@ AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
 
 ### 1. 安装
 
+**一键安装脚本**（交互询问安装位置、目录名与安装模式；也支持非交互参数 `sh install.sh [位置] [目录名] [1|2]`，脚本内容可先行审阅）：
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/uains/learning-tutorial-creator-skill/main/install.sh | sh
+```
+
+```powershell
+# Windows PowerShell 5.1+
+irm https://raw.githubusercontent.com/uains/learning-tutorial-creator-skill/main/install.ps1 | iex
+```
+
+以下为手动安装方式：
+
 <details>
 <summary><b>只安装 Skill（推荐，不下载教程合集）</b></summary>
 
@@ -306,6 +320,7 @@ learning-tutorial-creator-skill/
 ├── SKILL.md                        # 主流程：创建 / 逐课 / 继续 / 辅导调整
 ├── README.md / README.en.md        # 中文 / English
 ├── LICENSE                         # MIT
+├── install.sh / install.ps1        # 一键安装脚本（macOS·Linux / Windows）
 ├── references/
 │   ├── package-format.md           # 教程包与各 JSON 文件格式
 │   └── lesson-schema.md            # 单课模板、章节要求与质量规则
