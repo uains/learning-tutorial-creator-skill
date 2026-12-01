@@ -1,16 +1,18 @@
 #!/bin/sh
-# Learning Tutorial Creator 安装程序（macOS / Linux）
+# Learning Tutorial Creator installer (macOS / Linux)
 #
-# 用法：
-#   sh install.sh                          # 交互式：询问位置、目录名与安装模式
-#   sh install.sh [位置] [目录名] [模式]    # 非交互式：模式 1=仅 SKILL，2=完整克隆
-#   curl -fsSL <raw-url>/install.sh | sh -s -- [位置] [目录名] [模式]
+# Usage:
+#   sh install.sh                          # Interactive: asks for location, directory name and mode
+#   sh install.sh [location] [name] [mode] # Non-interactive: mode 1=skill only, 2=full clone
+#   curl -fsSL <raw-url>/install.sh | sh -s -- [location] [name] [mode]
 #
-# 交互模式下，输入从 /dev/tty 读取（兼容 `curl | sh`）；无终端时自动采用默认值：
-#   位置 = 当前目录，目录名 = learning-tutorial-creator-skill，模式 = 仅安装 SKILL
+# In interactive mode, input is read from /dev/tty (compatible with `curl | sh`).
+# Without a terminal, defaults are used:
+#   location = current directory, name = learning-tutorial-creator-skill, mode = skill only
 #
-# 注意：macOS 的 sh 是 bash 3.2（POSIX 模式），非 ASCII 字符紧邻 `$var` 时会被
-# 并入变量名导致 unbound variable，因此本脚本所有变量一律使用 ${var} 花括号形式。
+# Note: on macOS, sh is bash 3.2 (POSIX mode). Non-ASCII characters adjacent to
+# `$var` get absorbed into the variable name and trigger "unbound variable",
+# so every variable in this script uses the braced ${var} form.
 
 set -u
 
@@ -18,11 +20,12 @@ REPO_URL="https://github.com/uains/learning-tutorial-creator-skill.git"
 DEFAULT_NAME="learning-tutorial-creator-skill"
 
 say() { printf '%s\n' "${*}"; }
-die() { printf '❌ %s\n' "${*}"; exit 1; }
+die() { printf 'ERROR: %s\n' "${*}"; exit 1; }
 
-# ask <提示语> <默认值>：结果存入全局变量 REPLY
-# 兼容两种执行方式：`sh install.sh`（stdin 空闲，直接读）与 `curl | sh`（stdin 是
-# 脚本本身，read 会吃掉后续行，因此改从 /dev/tty 读取）。都没有时用默认值。
+# ask <prompt> <default>: stores the answer in the global variable REPLY.
+# Works with both `sh install.sh` (stdin free, read directly) and `curl | sh`
+# (stdin carries the script, so read from /dev/tty instead). Falls back to the
+# default when no terminal is available.
 ask() {
   prompt="$1"
   default="$2"
@@ -30,27 +33,27 @@ ask() {
   if [ -t 0 ]; then
     printf '%s' "${prompt}"
     IFS= read -r REPLY || REPLY=""
-  elif [ -r /dev/tty ]; then
+  elif [ -r /dev/tty ] 2>/dev/null; then
     printf '%s\n' "${prompt}"
     IFS= read -r REPLY 2>/dev/null < /dev/tty || REPLY=""
   fi
   [ -z "${REPLY}" ] && REPLY="${default}"
 }
 
-say "Learning Tutorial Creator 安装程序"
+say "Learning Tutorial Creator installer"
 say "===================================="
 say ""
 
-# 0) git 检查
+# 0) git check
 if ! command -v git >/dev/null 2>&1; then
-  die "未找到 git。请先安装：https://git-scm.com/downloads"
+  die "git not found. Install it first: https://git-scm.com/downloads"
 fi
 
-# 1) 位置（父目录），支持参数或交互输入；展开开头的 ~
+# 1) Location (parent directory), from argument or interactive input; expands a leading ~
 if [ $# -ge 1 ] && [ -n "$1" ]; then
   loc="$1"
 else
-  ask "安装位置（父目录，默认当前目录）: " "."
+  ask "Install location (parent directory, default: current directory): " "."
   loc="${REPLY}"
 fi
 case "${loc}" in
@@ -58,66 +61,66 @@ case "${loc}" in
   "~/"*) loc="${HOME}/${loc#~/}" ;;
 esac
 if [ ! -d "${loc}" ]; then
-  mkdir -p "${loc}" || die "无法创建目录：${loc}"
-  say "（已创建目录：${loc}）"
+  mkdir -p "${loc}" || die "cannot create directory: ${loc}"
+  say "(directory created: ${loc})"
 fi
 
-# 2) 目录名
+# 2) Directory name
 if [ $# -ge 2 ] && [ -n "$2" ]; then
   name="$2"
 else
-  ask "本地目录名（默认 ${DEFAULT_NAME}）: " "${DEFAULT_NAME}"
+  ask "Local directory name (default: ${DEFAULT_NAME}): " "${DEFAULT_NAME}"
   name="${REPLY}"
 fi
 dest="${loc}/${name}"
 
-# 3) 存在性检查：目录已存在且非空时中止（空目录允许）
+# 3) Existence check: abort when the target exists and is not empty (an empty dir is fine)
 if [ -e "${dest}" ] && [ -n "$(ls -A "${dest}" 2>/dev/null)" ]; then
-  die "目录已存在且非空：${dest}（请换一个名称或位置后重试）"
+  die "directory already exists and is not empty: ${dest} (choose another name or location)"
 fi
 
-# 4) 安装模式：1 = 仅 SKILL（稀疏检出），2 = 完整克隆
+# 4) Install mode: 1 = skill only (sparse checkout), 2 = full clone
 if [ $# -ge 3 ] && [ -n "$3" ]; then
   mode="$3"
 else
-  ask "安装模式 [1/2，默认 1]（1=仅安装 SKILL，稀疏检出，推荐；2=完整克隆，含教程合集）: " "1"
+  ask "Install mode [1/2, default 1] (1 = skill only, sparse checkout, recommended; 2 = full clone with tutorials): " "1"
   mode="${REPLY}"
 fi
 
 say ""
 case "${mode}" in
   2)
-    say "完整克隆到 ${dest} ..."
-    git clone --depth 1 "${REPO_URL}" "${dest}" || die "克隆失败（检查网络与权限）"
-    mode_label="完整克隆（含 awesome/ 教程合集）"
+    say "Full clone into ${dest} ..."
+    git clone --depth 1 "${REPO_URL}" "${dest}" || die "clone failed (check network and permissions)"
+    mode_label="full clone (includes the awesome/ tutorial collection)"
     ;;
   *)
     mode=1
-    mode_label="仅 SKILL（稀疏检出，不含 awesome/）"
-    say "稀疏克隆到 ${dest} ..."
-    git clone --filter=blob:none --sparse "${REPO_URL}" "${dest}" || die "克隆失败（检查网络与权限）"
-    (cd "${dest}" && git sparse-checkout set --no-cone '/*' '!/awesome') || die "稀疏检出设置失败"
+    mode_label="skill only (sparse checkout, no awesome/)"
+    say "Sparse clone into ${dest} ..."
+    git clone --filter=blob:none --sparse "${REPO_URL}" "${dest}" || die "clone failed (check network and permissions)"
+    (cd "${dest}" && git sparse-checkout set --no-cone '/*' '!/awesome') || die "failed to configure sparse checkout"
     ;;
 esac
 
 say ""
-say "✅ 安装完成"
-say "   位置：${dest}"
-say "   模式：${mode_label}"
+say "✅ Install complete"
+say "   Location: ${dest}"
+say "   Mode: ${mode_label}"
 
-# 5) Node 检查（进度管理脚本需要 Node.js ≥ 18）
+# 5) Node check (the progress script requires Node.js >= 18)
 if command -v node >/dev/null 2>&1; then
   node_major=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
   if [ "${node_major}" -lt 18 ] 2>/dev/null; then
-    say "⚠️  Node.js 版本过低（$(node -v)）：进度管理脚本需要 ≥ 18"
+    say "⚠️  Node.js is too old ($(node -v)): the progress script requires >= 18"
   fi
 else
-  say "⚠️  未检测到 Node.js：进度管理脚本需要 Node.js ≥ 18（https://nodejs.org）"
+  say "⚠️  Node.js not found: the progress script requires Node.js >= 18 (https://nodejs.org)"
 fi
 
 say ""
-say "下一步：接入你的 AI 工具（详见仓库 README）"
-say "  Qoder / Claude Code："
+say "Next: connect your AI tool (see the repository README)"
+say "  Qoder / Claude Code:"
 say "    mkdir -p .qoder/skills && ln -s \"${dest}\" .qoder/skills/learning-tutorial-creator"
-say "  Cursor：把 adapters/cursor/learning-tutorial-creator.mdc 复制到 .cursor/rules/"
-say "  之后对 AI 说一句你的学习目标即可，例如：\"Rust 异步学习教程\""
+say "  Cursor: copy adapters/cursor/learning-tutorial-creator.mdc into .cursor/rules/"
+say "  Then just tell the AI your learning goal, e.g. \"Rust async learning tutorial\""
