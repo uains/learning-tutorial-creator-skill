@@ -13,19 +13,45 @@ Tell the AI your learning goal and get the full roadmap first; after you finish 
 
 <sub>English · <a href="README.md">中文</a></sub>
 
-[Quick Start](#quick-start) · [Tutorial Collection](#tutorial-collection) · [Contribute](#contribute) · [How It Works](#how-it-works)
+[What is this repo](#what-is-this-repo) · [Pick a path](#pick-a-path) · [Quick Start](#quick-start) · [Collection](#tutorial-collection) · [Contribute](#contribute)
 
 </div>
 
 ---
 
-This repository is also a **tutorial collection**: [`awesome/`](awesome/README.md) hosts completed tutorials you can read, start learning right away, or draw from to create a new one — no need to generate everything from scratch.
+## What is this repo
 
-> [!IMPORTANT]
-> **Finished a tutorial? Merge it back.** Once your PR lands in `awesome/`, the tutorial shows up in the collection index and is picked up directly by the "reuse before generate" lookup — the tokens you spent become the starting point for the next learner. One person's learning path becomes a shared asset for everyone. See [Contribute](#contribute).
+In one sentence: **it turns your AI coding assistant (Claude Code, Cursor, Qoder…) into a step-by-step personal learning tutor that you can pause and resume anytime.**
 
-> [!TIP]
-> Only installing the skill? Use sparse checkout to skip the tutorial collection, see [Install](#1-install).
+It is not a library or a framework. It is a combination of three things:
+
+| Piece | What it is | What it means for you |
+|---|---|---|
+| `SKILL.md` + `references/` | The tutorial-creation spec: interview → roadmap → lesson-by-lesson generation → completion check | Your AI stops dumping one-shot "tutorials" and starts working like a real mentor |
+| `scripts/tutorial.cjs` | Progress management script (Node.js, zero dependencies) | Roadmap and progress live in files: resume across sessions, tools and machines |
+| `awesome/` | The tutorial collection | Completed, ready-to-learn paths; also the exit door for contributing your own |
+
+The problems it solves:
+
+1. **Plenty of material, few paths** — hundreds of bookmarked tutorials, but when it is time to actually learn: where to start, in what order, and what counts as "learned"?
+2. **AI-generated "tutorials" are long and flat** — everything dumped in one shot, uniformly mediocre, hard to follow, and no sense of progress.
+3. **Broken learning cannot be resumed** — new session, new tool, two weeks later — your progress is gone.
+
+The answers are the three core principles: **roadmap before content, one lesson at a time, files are the source of truth**.
+
+**Relationship with the [Learning OS platform](https://github.com/uains)**: tutorials are generated locally, with your own AI (cost and ownership stay with you); once imported, the platform provides learning execution, outcome verification, feedback loops and version management. The formats are fully aligned, so you can migrate anytime.
+
+---
+
+## Pick a path
+
+| You want to… | Fastest route |
+|---|---|
+| **Just learn something** | Pick a tutorial from the [collection](#tutorial-collection) (Rust Async is already there) and let the AI tutor you |
+| **Generate your own tutorial** | Finish the three steps in [Quick Start](#quick-start), then tell the AI your goal |
+| **Turn experience into a tutorial** | Use the SKILL to organize your path, then merge it back via [Contribute](#contribute) |
+
+---
 
 ## Demo
 
@@ -83,7 +109,7 @@ AI: Noted. Lesson 2 will include a targeted recap on poll. Continue to the next 
 </table>
 
 > [!NOTE]
-> When creating a tutorial, the AI asks three questions once (current background, available time, expected outcome). You can also say "generate with defaults".
+> When creating a tutorial, the AI interviews you in **three layers**: goals & time (required) → adaptive placement quiz (recommended, max 3 questions — "I don't know" is a valid answer) → granularity & preferences (every question has a default). You can also say "generate with defaults".
 
 ## Features
 
@@ -102,6 +128,8 @@ AI: Noted. Lesson 2 will include a targeted recap on poll. Continue to the next 
 | **Zero dependencies** | The state script is a single Node.js file that runs on any machine with Node.js |
 
 ## Quick Start
+
+Prerequisites: an AI tool that supports Agent Skills / custom prompts (Claude Code, Cursor, Qoder, etc.); Node.js ≥ 18 (needed by the progress script — not for just reading tutorials).
 
 ### 1. Install
 
@@ -183,7 +211,7 @@ Just tell the AI your learning goal:
 
 | You say | What the AI does |
 |---|---|
-| "Rust async learning tutorial" | Looks up `awesome/` first, then reuses or creates; for a new tutorial it interviews you in three layers and generates the roadmap skeleton |
+| "Rust async learning tutorial" | Looks up `awesome/` first, then reuses or creates; for a new tutorial it runs the three-layer interview and generates the roadmap skeleton |
 | "Is there a tutorial for X?" | Searches the collection and recommends one you can start right away |
 | "Start" / "Continue" | Reads progress and resumes from the current lesson |
 | "Next lesson" / "Done" | Completion check → record progress → ask whether to generate the next lesson |
@@ -191,6 +219,16 @@ Just tell the AI your learning goal:
 | "Too deep, explain again" | Rewrites the current lesson per your feedback, keeping progress |
 | "Add a lesson on Pin" / "Skip lesson 3" | Adjusts the roadmap and syncs progress |
 | Any question while learning | Answers in the context of the current lesson with layered hints instead of solutions |
+
+### What happens on your first run
+
+1. The AI searches `awesome/` first — if a close tutorial exists, it asks whether to use it directly (saves tokens).
+2. If not, it runs the three-layer interview (goals & time → placement quiz → granularity & preferences), every question with a default.
+3. You get a **roadmap table** (stages → modules → lessons, with durations and dependencies), **not the content** — adjust it freely at this point.
+4. Only after you confirm lesson 1 does it generate the full lesson: objectives, explanation, code examples, exercises (with deliverables and a rubric), self-check.
+5. After each lesson: completion check (exercises / self-rating 1-5 / blockers) → progress saved → asks whether to generate the next one.
+
+Interrupted at any point? Reopen a session and say "continue learning" — the AI restores progress from `progress.json` and presents already-generated lessons as-is.
 
 ## Tutorial Collection
 
@@ -250,7 +288,7 @@ This is the entire reason the collection keeps getting better — and the other 
 flowchart TD
     A[One-line learning goal] --> B{Look up awesome/}
     B -- Close match --> C[Ask: reuse or create]
-    B -- None --> D[Ask background / time / outcome]
+    B -- None --> D[Three-layer interview: goals / placement / preferences]
     C -- Reuse --> E[Initialize progress, start]
     C -- Create --> D
     D --> F[Generate roadmap skeleton<br/>stages → modules → lessons]
@@ -304,6 +342,26 @@ node scripts/tutorial.cjs export   <tutorial-dir>   # Markdown study summary
 
 Output is JSON with `total`, `done`, `percent_done`, `current` (lesson path, whether it exists, unmet prerequisites) and more; `next --from` returns `lesson` (works for completed lessons, for targeted review); `validate` returns `checks` and `passed` (a failed self-check is not a command error — the exit code stays 0); `export` returns `markdown`; `render` also returns `readme`, `index` returns `index_file` and `tutorials`. `complete` requires the lesson file to exist by default; pass `--force` when you studied offline.
 
+## Digging for more value: other ways to use this repo
+
+**1. Treat `awesome/` as a free school**
+Every tutorial in the collection ships with exercises, a rubric and a final project — not "articles" but **executable, verifiable courses**. When you finish, you have something to show (a repo, running output), not just "I read it".
+
+**2. Build internal training for your team**
+Onboarding, internal tooling, coding standards — use the SKILL to generate standardized tutorial packages: reviewable roadmaps, trackable progress, verifiable exercises. Drop them in your team repo and new hires onboard themselves.
+
+**3. The tutorial package is an open format — you own it**
+`roadmap.json` + Markdown + Git: locked into no platform. Import it into the Learning OS platform for online learning and AI verification, consume it with any Markdown-capable tool, or even let different AI assistants tutor you in relay (the spec defines cross-session resume conventions).
+
+**4. Pay tokens only for what you actually learn**
+Browsing the roadmap is free; lesson-by-lesson generation means every token goes toward content you actually learned. Skipped lessons are never generated — nothing is wasted. Compare that with a content subscription, where you pay for access, not outcomes.
+
+**5. Contributing is influence**
+Merged tutorials are hit by every "reuse before generate" lookup — your experience becomes the public path for that domain. Learner feedback and blockers flow back through Issues, helping you polish a personal path into a public gem.
+
+**6. Feed the trust network of Learning OS**
+The platform's public record of "which tutorials actually got people to learn" (outcome submissions, pass rates, replication success) starts from these tutorial packages. Contributing a tutorial = joining that network early.
+
 ## Repository Layout
 
 ```text
@@ -338,6 +396,13 @@ learning-tutorial-creator-skill/
 <summary><b>Does installing the skill download every tutorial?</b></summary>
 
 No. Use the sparse checkout or source archive method above to skip `awesome/`; reading on GitHub needs no local download either.
+
+</details>
+
+<details>
+<summary><b>Can I use this for non-programming topics?</b></summary>
+
+Yes. Anything that can be decomposed into "progressive + practice + verification" works: natural languages, design tools, data analysis, domain knowledge… The background checklist and exercises are swapped to match the topic. Not a fit for purely memorization-based content that cannot be practiced or verified.
 
 </details>
 
