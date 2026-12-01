@@ -13,13 +13,16 @@
 
 <sub><a href="README.en.md">English</a> · 中文</sub>
 
-[快速开始](#快速开始) · [教程合集](awesome/README.md) · [工作原理](#工作原理) · [贡献教程](#贡献教程)
+[快速开始](#快速开始) · [教程合集](#教程合集) · [贡献教程](#贡献教程) · [工作原理](#工作原理)
 
 </div>
 
 ---
 
 本仓库同时是**教程合集**：[`awesome/`](awesome/README.md) 收录已完成的学习教程，可以直接阅读、直接开始学，或借鉴后新建，不必从零生成。
+
+> [!IMPORTANT]
+> **学完的教程，欢迎合并回仓库。** 提交 PR 收进 `awesome/` 后，它会进入合集索引，被「先复用，后生成」的检索直接命中——你花过的 Token，就成了下一个人的起点。一个人的学习路径，从此变成所有人的公共资产。详见[贡献教程](#贡献教程)。
 
 > [!TIP]
 > 只安装 Skill？使用 sparse checkout，不下载教程合集，见[安装](#1-安装)。
@@ -76,6 +79,8 @@ AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
 
 </details>
 
+---
+
 ## 特性
 
 | 特性 | 说明 |
@@ -89,6 +94,8 @@ AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
 | **文档自动生成** | README 路线表勾选与合集索引由脚本生成，避免手动修改出错 |
 | **Learning OS 对齐** | 产物结构遵循 Learning OS 的 Learning Skill Package Format，可直接导入平台 |
 | **零依赖** | 进度管理脚本为单个 Node.js 文件，任何装有 Node.js 的环境都能运行 |
+
+---
 
 ## 快速开始
 
@@ -167,6 +174,8 @@ Rust 异步学习教程
 | “加一课讲讲 Pin”“跳过第 3 课” | 调整路线并同步进度 |
 | 学习中的任何问题 | 基于当前课答疑，给分层提示而不是答案 |
 
+---
+
 ## 教程合集
 
 [`awesome/`](awesome/README.md) 收录已完成的学习教程，每个子目录都是自包含的教程包：
@@ -179,15 +188,49 @@ Rust 异步学习教程
 - **让 AI 教你**：告诉 AI “用 `awesome/rust-async` 继续学习”，AI 会初始化本地进度并逐课辅导。
 - **借鉴后新建**：目标相近但基础或深度不同时，可以让 AI 参考已有教程重新生成。
 
-### 贡献教程
+---
 
-学完的教程欢迎合并回仓库，供他人直接复用：
+## 贡献教程
 
-1. 教程目录放到 `awesome/<tutorial-slug>/`（目录名小写、连字符；不含 `progress.json`，已被 git 忽略）。
-2. 运行 `node scripts/tutorial.cjs index awesome` 重新生成合集索引表。
-3. 提交并推送分支，发起 PR。
+**把你自己生成的教程，合并回这个仓库。**
 
-要求：内容原创或已获授权；参考资料为真实可访问的链接；不提交个人进度、日志或私人数据。
+这是本仓库能越做越好的全部原因——也是「先复用，后生成」能够成立的另一半：
+
+| 你贡献的 | 你得到的 |
+|---|---|
+| 一份学完、验证过的学习路径 | 路径沉淀为公共资产，被收录、被引用、被感谢 |
+| 你的踩坑与调整（路线顺序、课的深浅） | 后来者省下整份生成成本，直接站在你的路线上 |
+| 持续的维护意愿（可选） | 学习者的反馈与改进建议会通过 Issue 回流给你 |
+
+### 合并步骤
+
+1. **整理目录**：把教程放到 `awesome/<tutorial-slug>/`（目录名小写、连字符；`progress.json` 已被 git 忽略，不会带上你的私人进度）。
+2. **本地校验并更新索引**：
+
+   ```bash
+   node scripts/tutorial.cjs status awesome/<tutorial-slug>   # 确认路线结构合法
+   node scripts/tutorial.cjs index awesome                    # 重新生成合集索引表
+   ```
+
+3. **提交 PR**：分支名建议 `tutorial/<slug>`。CI 会自动检查教程结构与生成物的一致性，检查通过后即可等待合并。
+
+### 收录标准
+
+- [ ] 内容为原创，或已获得原作者授权
+- [ ] 参考资料为真实、可访问的链接
+- [ ] 不含个人进度、日志或任何私人数据
+- [ ] `learning-skill.json` 中已填写 `license` 字段（默认 CC-BY-4.0）
+
+### 合并之后
+
+- 教程进入 `awesome/README.md` 索引与本 README 的合集表，所有「先复用」的检索都会看到它。
+- 学习者可以直接阅读，或让 AI 「用 `awesome/<slug>` 继续学习」。
+- 也可以把教程包导入 [Learning OS 平台](https://github.com/uains) 发布与迭代，触达更多学习者（平台同步链路逐步完善中）。
+
+> [!TIP]
+> 不确定质量达标？先开一个 Issue 附上教程目录，讨论后再提 PR，避免返工。
+
+---
 
 ## 工作原理
 
@@ -205,6 +248,7 @@ flowchart TD
     H --> I{全部完成？}
     I -- 否 --> G
     I -- 是 --> J[最终项目]
+    J --> K[合并回 awesome/<br/>供他人复用]
 ```
 
 ## 生成的教程结构
@@ -305,7 +349,7 @@ learning-tutorial-creator-skill/
 <details>
 <summary><b>生成的教程可以发布或分享吗？</b></summary>
 
-可以。`learning-skill.json` 中的 `license` 字段可自行修改，默认 `CC-BY-4.0`；也欢迎按贡献流程合并进 `awesome/`。
+可以。`learning-skill.json` 中的 `license` 字段可自行修改，默认 `CC-BY-4.0`；更欢迎按[贡献教程](#贡献教程)流程合并进 `awesome/`，让更多人直接复用。
 
 </details>
 
@@ -313,7 +357,7 @@ learning-tutorial-creator-skill/
 
 - Skill 代码、脚本与文档：[MIT](LICENSE)。
 - `awesome/` 中的教程内容：默认 CC-BY-4.0，每份教程可在 `learning-skill.json` 的 `license` 字段中调整。
-- 你自己生成的教程：可自行选择许可，发布前确认引用资料的使用条款。
+- 你自己生成的教程：可自行选择许可；若合并进 `awesome/`，将按上述方式对外授权，发布前请确认引用资料的使用条款。
 
 ## 设计说明
 
@@ -328,6 +372,8 @@ learning-tutorial-creator-skill/
 ---
 
 <div align="center">
+
+**学完了？[把教程合并回来](#贡献教程)，让它成为下一个人的起点。**
 
 <sub>为 Learning OS 而设计 · Learn from Experience. Build on Experience.</sub>
 
