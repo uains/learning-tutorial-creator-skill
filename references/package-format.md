@@ -51,6 +51,11 @@ awesome/
       "level": "beginner",
       "minutes_per_day": 120,
       "days": 30,
+      "goal_type": "project",
+      "deadline": null,
+      "known_topics": ["rust.syntax", "rust.ownership"],
+      "prior_attempts": "看过 async book 前两章后放弃",
+      "environment": "macOS，rustc stable，可本地运行代码",
       "notes": "熟悉同步 Rust，未接触过异步"
     }
   },
@@ -90,6 +95,24 @@ awesome/
 `depends_on` 只写跨模块或非顺序的依赖；默认顺序已隐含前一课。
 
 `tagline` 可选，供合集索引显示一句话主题；缺省时索引使用 `goal`。
+
+### learner_profile 字段
+
+记录创建教程时的学习者访谈结果，影响路线深度、粒度与练习取向：
+
+| 字段 | 必填 | 说明 |
+|---|---|---|
+| `level` | 是 | `beginner` / `intermediate` / `advanced`，决定正文铺垫密度 |
+| `minutes_per_day` | 是 | 每天可投入分钟数，与 `days` 一起决定课程粒度与规模 |
+| `days` | 是 | 计划总天数 |
+| `notes` | 是 | 自由补充（可为空串） |
+| `goal_type` | 否 | `project` / `job` / `interview` / `interest`——练习与最终项目取向：project 多集成练习，job/interview 多面试视角 |
+| `deadline` | 否 | ISO 日期；有截止时间时路线规模须与之匹配 |
+| `known_topics` | 否 | 数组：用户已掌握的主题（如 `rust.syntax`）；生成路线时不再安排对应入门内容 |
+| `prior_attempts` | 否 | 之前的学习尝试与放弃点；放弃点附近应前置铺垫 |
+| `environment` | 否 | 运行环境（系统、版本、能否本地运行代码）；影响代码示例与依赖说明 |
+
+新增字段均为可选，旧教程包不受影响；与 Learning OS 平台的 `learner_profile` 按同名字段映射。
 
 ## learning-skill.json
 

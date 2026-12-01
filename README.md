@@ -36,7 +36,7 @@
       <sub>一句话目标 → 检索合集 → 确认基础与时间 → 生成路线 → 逐课学习</sub>
     </td>
     <td width="54%" valign="top">
-      <details open>
+      <details close>
         <summary><b>完整对话文本</b>（点击可收起）</summary>
         <pre>
 你：Rust 异步学习教程
@@ -99,6 +99,8 @@ AI：已记录。第 2 课会针对 poll 补一段回顾。继续下一课吗？
 | **文档自动生成** | README 路线表勾选与合集索引由脚本生成，避免手动修改出错 |
 | **Learning OS 对齐** | 产物结构遵循 Learning OS 的 Learning Skill Package Format，可直接导入平台 |
 | **零依赖** | 进度管理脚本为单个 Node.js 文件，任何装有 Node.js 的环境都能运行 |
+| **贡献自查** | `validate` 命令一键检查结构、许可协议与私人数据，全部通过再提 PR |
+| **学习总结** | `export` 命令把进度、自评与卡点导出为 Markdown 总结 |
 
 ---
 
@@ -210,11 +212,11 @@ Rust 异步学习教程
 ### 合并步骤
 
 1. **整理目录**：把教程放到 `awesome/<tutorial-slug>/`（目录名小写、连字符；`progress.json` 已被 git 忽略，不会带上你的私人进度）。
-2. **本地校验并更新索引**：
+2. **本地自查并更新索引**：
 
    ```bash
-   node scripts/tutorial.cjs status awesome/<tutorial-slug>   # 确认路线结构合法
-   node scripts/tutorial.cjs index awesome                    # 重新生成合集索引表
+   node scripts/tutorial.cjs validate awesome/<tutorial-slug>   # 贡献前自查，应全部通过
+   node scripts/tutorial.cjs index awesome                      # 重新生成合集索引表
    ```
 
 3. **提交 PR**：分支名建议 `tutorial/<slug>`。CI 会自动检查教程结构与生成物的一致性，检查通过后即可等待合并。
@@ -286,11 +288,13 @@ awesome/<tutorial-slug>/
 ```bash
 node scripts/tutorial.cjs init     <tutorial-dir>   # 校验路线并初始化进度
 node scripts/tutorial.cjs status   <tutorial-dir>   # 查看进度
-node scripts/tutorial.cjs next     <tutorial-dir>   # 获取下一课
+node scripts/tutorial.cjs next     <tutorial-dir> [--from <lesson-id>]   # 获取下一课；--from 定点复习某课
 node scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> [--rating 1-5] [--feedback "..."] [--force]
 node scripts/tutorial.cjs skip     <tutorial-dir> <lesson-id>
 node scripts/tutorial.cjs render   <tutorial-dir>   # 重新生成 README 路线表勾选
 node scripts/tutorial.cjs index    <awesome-dir>    # 重新生成合集索引
+node scripts/tutorial.cjs validate <tutorial-dir>   # 贡献前自查（结构、许可、私人数据）
+node scripts/tutorial.cjs export   <tutorial-dir>   # 生成学习总结（Markdown）
 ```
 
 输出为 JSON，包含 `total`、`done`、`percent_done`、`current`（课路径、是否已生成、未满足的前置条件）等字段。`complete` 默认要求课文件已生成，离线学习时可加 `--force`。

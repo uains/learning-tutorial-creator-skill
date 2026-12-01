@@ -1,6 +1,6 @@
 ---
 name: learning-tutorial-creator
-description: 根据用户一句话学习目标（如“Rust 异步学习教程”）制作整套渐进式学习教程。先生成教程骨架与学习路线，不展开每课正文；用户每学完一课再生成下一课完整内容，并用进度文件支持跨会话继续。创建前先在 awesome/ 合集检索已有教程，可直接复用、避免重复生成。用于创建学习教程、生成学习路线、逐课学习、继续学习、查看进度、重新生成某课、调整路线、学习过程中提问答疑等场景。关键词：学习教程、学习路线、下一课、继续学习、逐课生成、learning tutorial、study roadmap、lesson-by-lesson、learning-skill.
+description: 渐进式学习教程制作与逐课辅导：输入一句话学习目标，先检索 awesome/ 教程合集（能复用就不重新生成），再产出「阶段→模块→课」的路线骨架；之后每学完一课并经用户确认，才生成下一课完整正文（目标、讲解、练习与评分标准、自测），进度保存于文件、可跨会话与跨工具继续。适用：创建学习教程、生成学习路线、继续上次学习、查看或调整学习进度、学习过程中的答疑与分层提示。不适用：即时的概念查询或事实问答（直接回答即可）、应试刷题与真题讲解、学术课程或学分体系。
 ---
 
 # 教程制作（Learning Tutorial Creator）
@@ -18,15 +18,22 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 
 本 Skill 目录下的资源：
 
-- `scripts/tutorial.cjs`：路线校验、进度初始化与推进、README 路线表与合集索引渲染（Node.js，无依赖）。运行时使用 Skill 目录的绝对路径。
-- `references/package-format.md`：输出目录、`roadmap.json`、`learning-skill.json`、`module.json`、`README.md` 格式。**创建教程前必读。**
+- `scripts/tutorial.cjs`：路线校验、进度初始化与推进、贡献自查、学习总结、README 路线表与合集索引渲染（Node.js，无依赖）。运行时使用 Skill 目录的绝对路径。
+- `references/package-format.md`：输出目录、`roadmap.json`（含 `learner_profile` 字段）、`learning-skill.json`、`module.json`、`README.md` 格式。**创建教程前必读。**
 - `references/lesson-schema.md`：课文件模板、章节要求、质量规则、最终项目格式。**生成课内容前必读。**
+
+## 适用与不适用
+
+**适用**：从零到进阶的系统化自学教程、逐课辅导与进度管理、把已有学习路径整理成可复用的教程包。
+
+**不适用**：事实性或概念性的即时查询（直接回答即可，不必建教程）、应试刷题与真题讲解、学术课程或学分体系、依赖联网检索最新资料的研究型任务。判断为误触发时，向用户说明并建议更合适的方式。
 
 ## 指令识别
 
 | 用户意图 | 典型说法 | 执行 |
 |---|---|---|
 | 创建教程 | “Rust 异步学习教程”“帮我做一套 K8s 教程” | 先检索 `awesome/` → 流程 A |
+| 目标过粗 | “教我 Rust”“学学前端” | 先追问：想做出什么、基础如何，再进流程 A |
 | 使用已有教程 | “有没有现成的 X 教程”“用 awesome 里的 X” | 流程 C |
 | 开始/继续 | “开始”“继续学习”“接着上次” | 流程 C → 流程 B |
 | 下一课 | “下一课”“学完了”“进入下一课” | 流程 B |
@@ -50,35 +57,51 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 
 1. 教程目录已位于 `awesome/<tutorial-slug>/` 时无需移动。
 2. 确认目录内没有 `progress.json`（已在 `.gitignore` 中，不会误提交）。
-3. 运行 `node <skill-dir>/scripts/tutorial.cjs index <skill-dir>/awesome` 重新生成 `awesome/README.md` 的教程索引表。
-4. 提交并推送分支，发起 PR。
+3. 运行 `node <skill-dir>/scripts/tutorial.cjs validate <skill-dir>/awesome/<tutorial-slug>` 自查，全部通过再继续。
+4. 运行 `node <skill-dir>/scripts/tutorial.cjs index <skill-dir>/awesome` 重新生成 `awesome/README.md` 的教程索引表。
+5. 提交并推送分支，发起 PR。
 
 ## 流程 A：创建新教程
 
 1. **提取目标**：主题、目标成果、语言（跟随用户输入语言）。先在 `awesome/` 检索同主题教程并按“教程合集”一节处理。输出目录默认 `awesome/<tutorial-slug>/`（即本仓库的 `awesome/`），用户指定则以用户为准。
-2. **学习者评估**：只问一轮，三项——当前基础、可投入时间（每天分钟数 + 总天数或截止日期）、期望的最终成果。提供“直接生成，使用默认值”选项。用户输入已包含的信息不再问。
+2. **学习者访谈**：只问一轮，边问边确认。检查项按主题替换为本领域的地基技能：
+   - 基础核对——列 3 个本主题地基性的**具体动作**，让用户逐条回答能/不能（比问“你基础如何”可靠得多）：
+     “不查资料，你能完成下面哪些事？① … ② … ③ …”
+   - 时间：每天可投入多少分钟？总共多少天或有截止日期吗？
+   - 目标：学完想做出什么？（做一个项目 / 求职面试 / 说不清也行）
+   - 加分项（用户输入里出现时记录，没提就不追问）：之前学过又放弃了吗？在哪放弃的？开发环境（系统、语言版本、能否本地运行代码）？
+   - 用户输入已包含的信息不再问；提供“直接生成，使用默认值”选项（默认：intermediate、每天 60 分钟、30 天）。
+   - 回答写入 `learner_profile`（字段定义见 `references/package-format.md`）：`goal_type`、`deadline`、`known_topics`、`prior_attempts`、`environment` 按实际情况填写，可空。
 3. **设计路线**：
-   - 拆解知识体系，按依赖排序，不做纯目录罗列。
+   - 拆解知识体系，按依赖排序，不做纯目录罗列；`known_topics` 中已掌握的主题不再安排入门内容。
    - 粒度：每课 30-90 分钟；每模块 3-6 课；每阶段 2-5 模块，并有阶段目标。
    - 阶段之间层层递进，最后一个阶段指向最终项目。
    - 规模与学习者时间预算匹配。
 4. **写骨架文件**（按 `references/package-format.md`）：`learning-skill.json`、`roadmap.json`、`README.md`、每个 `modules/NN-xxx/module.json`、`assessments/final-project.md`、`resources/resources.json`。此步不创建任何 `lessons/*.md`；`README.md` 的路线表留在 `<!-- progress:start -->` / `<!-- progress:end -->` 标记之间，内容由脚本生成。
 5. **校验并初始化进度**：`node <skill-dir>/scripts/tutorial.cjs init <tutorial-dir>`，再运行 `render <tutorial-dir>` 生成 README 路线表。报错则修正 `roadmap.json` 后重跑。
-6. **展示路线**：阶段 → 模块 → 课的表格（标题、一句话简介、时长），附总时长与最终项目。只展示，不展开正文。
-7. 询问：“从第 1 课开始吗？”
+6. **展示路线并回显假设**：给出阶段 → 模块 → 课的表格（标题、一句话简介、时长），附总时长与最终项目；只展示，不展开正文。随后**明确说出你对访谈信息的理解与对应决策**，给用户纠正的机会：
+   - “你已掌握 A、B，所以没有安排 X 类入门课”
+   - “你的目标是做出 Y，练习以 Z 场景为主，弱化了理论推导”
+   - “学完前 3 课（约 N 小时），你就能做出第一个能运行的小东西：…”（让早期价值可见）
+   最后问：“这些假设有不符合实际情况的吗？调整后我们从第 1 课开始。”
 
 ## 流程 B：逐课学习
 
 1. `node <skill-dir>/scripts/tutorial.cjs next <tutorial-dir>`，读取 `current`。
    - `current` 为 `null`：教程已学完，祝贺并引导做最终项目。
    - `unmet_dependencies` 非空：提示先完成前置课。
+   - 定点复习：`next <tutorial-dir> --from <lesson-id>` 可返回任意一课（含已完成），用于“我想重学第 N 课”。
 2. `file_exists` 为 `true`：课已生成，直接呈现，不要重新生成。
 3. **生成课内容**：读 `references/lesson-schema.md`，写入 `current.path`（需创建目录）。
    - 查看上一课的 `self_rating` 与 `feedback`（在 `progress.json` 中）：评分 ≤ 2 或有明确卡点时，在本课“前置知识”里加一段针对性回顾。
 4. **呈现**：给出文件链接，在对话中展示正文，并说明“学完告诉我，我们做完成检查后进入下一课”。
 5. **完成检查**（用户表示学完时）：询问练习是否完成、自评 1-5、卡点或反馈。用户说“直接下一课”则跳过。
 6. `node <skill-dir>/scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> --rating <1-5> --feedback "<反馈>"`（`--rating`、`--feedback` 可省略），再运行 `render <tutorial-dir>` 更新 README 勾选。课文件未生成时脚本会拒绝；用户离线学习时可加 `--force`。
-7. 展示进度（`percent_done`、当前阶段），询问：“继续下一课吗？”确认后再回到第 1 步。
+7. **画像修正**：展示进度（`percent_done`、当前阶段）后，读取 `progress.json` 最近两课的 `self_rating`——
+   - 连续两课 ≥ 4 且无卡点：提议“后面可以提速或加深，要跳过 / 压缩某课吗”；
+   - 连续两课 ≤ 2：提议“在当前阶段加一课巩固练习”。
+   用户同意的调整按流程 D「调整路线」执行。
+8. **阶段结算**：当某阶段的课全部 done/skipped 时（用 `status` 的 `by_stage` 判断），先做阶段小结——对照该阶段的 `objective` 逐条核对达成情况，说明下一阶段讲什么、为什么，再询问是否继续。
 
 ## 流程 C：继续学习（跨会话或复用合集教程）
 
@@ -99,11 +122,14 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 
 **跳过某课**：`node <skill-dir>/scripts/tutorial.cjs skip <tutorial-dir> <lesson-id>`。
 
+**进度对不上**：用户说“第 N 课我学过了”但 `progress.json` 未记录时，直接帮用户补记（`complete <dir> <lesson-id> --force`，必要时补 `--rating`），批量补记后运行 `render` 同步路线表。不要让用户对着进度文件困惑。
+
 ## 内容质量
 
 - 每课必须有：目标、核心概念、讲解与示例、练习（含交付物与评分标准）、自测。
+- 练习按「模仿 → 改写 → 创造」梯度设计，至少覆盖前两级；自测至少一题考查应用（给代码或场景做判断/修改），不全考记忆。
 - 代码示例完整可运行，附预期输出。
-- 参考资料只写确认存在的链接，优先官方文档；无法确认的不写。
+- 参考资料只写确认存在的链接，优先官方文档；无法确认的链接不写，改用「文档位置 + 检索关键词」兜底。
 - 深度与风格匹配 `learner_profile`，语言与用户输入一致。
 
 ## 禁止事项
@@ -115,17 +141,21 @@ description: 根据用户一句话学习目标（如“Rust 异步学习教程�
 - 修改 `roadmap.json` 后不运行 `init` 与 `render`。
 - 手动编辑 README 中由 `render` / `index` 生成的路线表或教程索引表。
 - 把整课内容重复输出多次（展示一次即可，之后给链接）。
+- 虚构 API、版本号或参考链接——不确定就写“以官方文档为准”并给出检索关键词，不编 URL。
+- 生成版本敏感内容时不声明版本——课头应注明所验证的工具版本。
 
 ## 脚本命令
 
 ```bash
 node <skill-dir>/scripts/tutorial.cjs init     <tutorial-dir>
 node <skill-dir>/scripts/tutorial.cjs status   <tutorial-dir>
-node <skill-dir>/scripts/tutorial.cjs next     <tutorial-dir>
+node <skill-dir>/scripts/tutorial.cjs next     <tutorial-dir> [--from <lesson-id>]
 node <skill-dir>/scripts/tutorial.cjs complete <tutorial-dir> <lesson-id> [--rating 1-5] [--feedback "..."] [--force]
 node <skill-dir>/scripts/tutorial.cjs skip     <tutorial-dir> <lesson-id>
 node <skill-dir>/scripts/tutorial.cjs render   <tutorial-dir>
 node <skill-dir>/scripts/tutorial.cjs index    <awesome-dir>
+node <skill-dir>/scripts/tutorial.cjs validate <tutorial-dir>   # 贡献前自查
+node <skill-dir>/scripts/tutorial.cjs export   <tutorial-dir>   # 生成学习总结（Markdown）
 ```
 
-输出为 JSON：`total`、`done`、`skipped`、`pending`、`percent_done`、`finished`、`current`（含 `id`、`title`、`path`、`file_exists`、`unmet_dependencies`）、`by_stage`；`render` 额外返回 `readme`，`index` 返回 `index_file` 与 `tutorials`。出错时输出 `{"error": "..."}` 并以非零退出。
+输出为 JSON：`total`、`done`、`skipped`、`pending`、`percent_done`、`finished`、`current`（含 `id`、`title`、`path`、`file_exists`、`unmet_dependencies`）、`by_stage`；`next --from` 返回 `lesson`（含已完成课，用于定点复习）；`validate` 返回 `checks` 与 `passed`（自查未通过不算命令错误，退出码仍为 0）；`export` 返回 `markdown`（学习总结）；`render` 额外返回 `readme`，`index` 返回 `index_file` 与 `tutorials`。出错时输出 `{"error": "..."}` 并以非零退出。

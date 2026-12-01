@@ -306,6 +306,117 @@ test('committed collection files are in sync with the generator', () => {
   }
 });
 
+test('next --from returns a specific lesson for review', () => {
+  const dir = makeTutorial();
+  run(['init', dir]);
+
+  const from = run(['next', dir, '--from', 'lesson-02-01']);
+  assert.equal(from.code, 0);
+  assert.equal(from.json.from, 'lesson-02-01');
+  assert.equal(from.json.lesson.id, 'lesson-02-01');
+  assert.equal(from.json.lesson.status, 'pending');
+
+  assert.match(run(['next', dir, '--from', 'missing']).json.error, /lesson not found/);
+
+  writeLesson(dir, 'modules/01-basics/lessons/01-a.md');
+  run(['complete', dir, 'lesson-01-01']);
+  const done = run(['next', dir, '--from', 'lesson-01-01']);
+  assert.equal(done.json.lesson.status, 'done');
+});
+
+test('export builds a markdown study summary with or without progress', () => {
+  const dir = makeTutorial();
+  run(['init', dir]);
+  writeLesson(dir, 'modules/01-basics/lessons/01-a.md');
+  run(['complete', dir, 'lesson-01-01', '--rating', '2', '--feedback', 'poll 没懂']);
+
+  const exp = run(['export', dir]);
+  assert.equal(exp.code, 0);
+  assert.match(exp.json.markdown, /# 学习总结：演示教程/);
+  assert.match(exp.json.markdown, /完成 1 · 跳过 0 · 待学 2/);
+  assert.match(exp.json.markdown, /poll 没懂/);
+  assert.match(exp.json.markdown, /## 卡点与反馈/);
+
+  const fresh = makeTutorial();
+  const bare = run(['export', fresh]);
+  assert.equal(bare.code, 0);
+  assert.match(bare.json.markdown, /待学 3/);
+});
+
+test('validate reports contribution readiness without failing the command', () => {
+  const dir = makeTutorial();
+
+  // 尚无 learning-skill.json：命令成功返回，但 passed 为 false
+  let v = run(['validate', dir]);
+  assert.equal(v.code, 0);
+  assert.equal(v.json.passed, false);
+
+  // 缺 license 应被点名
+  fs.writeFileSync(
+    path.join(dir, 'learning-skill.json'),
+    JSON.stringify({ format: 'learning-skill', id: 'demo', version: '0.1.0', title: '演示', roadmap: 'roadmap.json' })
+  );
+  v = run(['validate', dir]);
+  assert.match(JSON.stringify(v.json.checks), /license/);
+
+  // 补齐全部条件后通过
+  fs.writeFileSync(
+    path.join(dir, 'learning-skill.json'),
+    JSON.stringify({
+      format: 'learning-skill',
+      id: 'demo',
+      version: '0.1.0',
+      title: '演示',
+      license: 'CC-BY-4.0',
+      roadmap: 'roadmap.json',
+    })
+  );
+  fs.mkdirSync(path.join(dir, 'modules', '01-basics', 'lessons'), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, 'modules', '01-basics', 'module.json'),
+    JSON.stringify({
+      id: 'module-01',
+      stage_id: 'stage-01',
+      title: '基础模块',
+      lessons: [
+        { id: 'lesson-01-01', title: '第一课', file: 'lessons/01-a.md' },
+        { id: 'lesson-01-02', title: '第二课', file: 'lessons/02-b.md' },
+      ],
+    })
+  );
+  fs.mkdirSync(path.join(dir, 'modules', '02-advanced', 'lessons'), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, 'modules', '02-advanced', 'module.json'),
+    JSON.stringify({
+      id: 'module-02',
+      stage_id: 'stage-02',
+      title: '进阶模块',
+      lessons: [{ id: 'lesson-02-01', title: '第三课', file: 'lessons/01-c.md' }],
+    })
+  );
+  for (const rel of [
+    'modules/01-basics/lessons/01-a.md',
+    'modules/01-basics/lessons/02-b.md',
+    'modules/02-advanced/lessons/01-c.md',
+  ]) {
+    writeLesson(dir, rel);
+  }
+  fs.mkdirSync(path.join(dir, 'assessments'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'assessments', 'final-project.md'), '# project\n');
+  fs.mkdirSync(path.join(dir, 'resources'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'resources', 'resources.json'), '[]');
+
+  v = run(['validate', dir]);
+  assert.equal(v.json.passed, true);
+  assert.equal(v.json.failed, 0);
+
+  // 出现 progress.json 后应标记为未就绪（贡献前不含私人进度）
+  run(['init', dir]);
+  v = run(['validate', dir]);
+  assert.equal(v.json.passed, false);
+  assert.match(JSON.stringify(v.json.checks), /progress\.json/);
+});
+
 test('SKILL.md metadata and demo.svg are valid', (t) => {
   const skill = fs.readFileSync(path.join(REPO, 'SKILL.md'), 'utf8');
   const name = skill.match(/^name: (.+)$/m)[1].trim();

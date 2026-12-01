@@ -191,11 +191,12 @@ function summarize(ctx) {
 }
 
 function parseArgs(argv) {
-  const args = { _: [], rating: null, feedback: null, force: false };
+  const args = { _: [], rating: null, feedback: null, force: false, from: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--rating') args.rating = argv[++i];
     else if (a === '--feedback') args.feedback = argv[++i];
+    else if (a === '--from') args.from = argv[++i];
     else if (a === '--force') args.force = true;
     else args._.push(a);
   }
@@ -289,8 +290,177 @@ function renderIndex(awesomeDir) {
   return { index_file: indexFile, tutorials };
 }
 
+function runValidate(dir) {
+  const checks = [];
+  const add = (name, passed, detail) =>
+    checks.push({ name, passed, detail: passed ? 'ok' : detail || '' });
+
+  // 1) roadmap.json 结构校验（独立解析，不因错误提前退出）
+  let roadmap = null;
+  let roadmapOk = false;
+  try {
+    roadmap = JSON.parse(fs.readFileSync(path.join(dir, 'roadmap.json'), 'utf8'));
+    const errors = validateRoadmap(roadmap);
+    roadmapOk = errors.length === 0;
+    add('roadmap.json 结构校验', roadmapOk, errors.join('; ') || 'ok');
+  } catch (err) {
+    add('roadmap.json 结构校验', false, err.message);
+  }
+
+  // 2) learning-skill.json 必填字段
+  const manifestPath = path.join(dir, 'learning-skill.json');
+  if (!fs.existsSync(manifestPath)) {
+    add('learning-skill.json 存在', false, 'missing learning-skill.json');
+  } else {
+    let manifest = null;
+    let parseError = null;
+    try {
+      manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+    } catch (err) {
+      parseError = err.message;
+    }
+    if (parseError) {
+      add('learning-skill.json 必填字段', false, parseError);
+    } else {
+      const missing = [];
+      if (manifest.format !== 'learning-skill') missing.push('format must be "learning-skill"');
+      if (!manifest.id) missing.push('id');
+      if (!manifest.version) missing.push('version');
+      if (!manifest.title) missing.push('title');
+      if (!manifest.license) missing.push('license（发布或贡献必须填写）');
+      if (manifest.roadmap !== 'roadmap.json') missing.push('roadmap must point to roadmap.json');
+      add('learning-skill.json 必填字段', missing.length === 0, missing.join('; ') || 'ok');
+    }
+  }
+
+  // 3) 不含 progress.json（贡献就绪）
+  const hasProgress = fs.existsSync(path.join(dir, PROGRESS_FILE));
+  add(
+    '不含 progress.json（贡献就绪）',
+    !hasProgress,
+    hasProgress ? 'progress.json 是本地私有文件，贡献前不要包含' : 'ok'
+  );
+
+  // 4) modules/ 结构与课文件齐全
+  if (roadmapOk && roadmap && Array.isArray(roadmap.stages)) {
+    const missing = [];
+    for (const stage of roadmap.stages) {
+      for (const mod of stage.modules || []) {
+        const moduleFile = path.join(dir, 'modules', mod.dir, 'module.json');
+        if (!fs.existsSync(moduleFile)) {
+          missing.push(`modules/${mod.dir}/module.json`);
+          continue;
+        }
+        let moduleJson = null;
+        try {
+          moduleJson = JSON.parse(fs.readFileSync(moduleFile, 'utf8'));
+        } catch (err) {
+          missing.push(`modules/${mod.dir}/module.json: ${err.message}`);
+          continue;
+        }
+        for (const lesson of moduleJson.lessons || []) {
+          if (!lesson.file) {
+            missing.push(`modules/${mod.dir}/module.json: lesson ${lesson.id} has no file`);
+            continue;
+          }
+          const lessonFile = path.join(dir, 'modules', mod.dir, lesson.file);
+          if (!fs.existsSync(lessonFile)) missing.push(`modules/${mod.dir}/${lesson.file}`);
+        }
+      }
+    }
+    add('modules/ 结构与课文件齐全', missing.length === 0, missing.join('; ') || 'ok');
+  } else {
+    add('modules/ 结构与课文件齐全', false, 'roadmap.json invalid');
+  }
+
+  // 5) 最终项目
+  const projectFile =
+    (roadmap && roadmap.final_project && roadmap.final_project.file) ||
+    'assessments/final-project.md';
+  add(
+    'assessments/final-project.md 存在',
+    fs.existsSync(path.join(dir, projectFile)),
+    projectFile
+  );
+
+  // 6) resources.json 可解析
+  const resourcesFile = path.join(dir, 'resources', 'resources.json');
+  if (!fs.existsSync(resourcesFile)) {
+    add('resources/resources.json 可解析', false, 'missing resources/resources.json');
+  } else {
+    let okResources = true;
+    let detail = 'ok';
+    try {
+      const list = JSON.parse(fs.readFileSync(resourcesFile, 'utf8'));
+      if (!Array.isArray(list)) {
+        okResources = false;
+        detail = 'must be an array';
+      }
+    } catch (err) {
+      okResources = false;
+      detail = err.message;
+    }
+    add('resources/resources.json 可解析', okResources, detail);
+  }
+
+  // 7) README 进度标记（render 就绪）
+  let markers = false;
+  try {
+    const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+    markers = readme.includes(PROGRESS_START) && readme.includes(PROGRESS_END);
+  } catch (err) {
+    markers = false;
+  }
+  add(
+    'README.md 含进度标记（render 就绪）',
+    markers,
+    markers ? 'ok' : 'missing <!-- progress:start --> / <!-- progress:end -->'
+  );
+
+  const failed = checks.filter((c) => !c.passed);
+  return { checks, failed: failed.length, passed: failed.length === 0 };
+}
+
+function exportSummary(ctx) {
+  const { rows, roadmap, progress } = ctx;
+  const statusOf = (r) => progress.lessons[r.lesson.id].status;
+  const zh = { done: '完成', skipped: '跳过', pending: '待学' };
+  const lines = [];
+  const minutes =
+    roadmap.tutorial.estimated_minutes ||
+    rows.reduce((n, r) => n + (r.lesson.estimated_minutes || 0), 0);
+  lines.push(`# 学习总结：${roadmap.tutorial.title}`, '');
+  lines.push(`- 规模：${roadmap.stages.length} 阶段 / ${rows.length} 课（目标 ${hoursText(minutes)}）`);
+  lines.push(
+    `- 进度：完成 ${rows.filter((r) => statusOf(r) === 'done').length} · 跳过 ${rows.filter((r) => statusOf(r) === 'skipped').length} · 待学 ${rows.filter((r) => statusOf(r) === 'pending').length}`
+  );
+  lines.push(`- 开始时间：${progress.started_at || '—'} · 最近活动：${progress.last_active_at || '—'}`);
+  lines.push('', '## 各阶段', '');
+  for (const stage of roadmap.stages) {
+    const stageRows = rows.filter((r) => r.stage.id === stage.id);
+    const done = stageRows.filter((r) => statusOf(r) === 'done').length;
+    const skipped = stageRows.filter((r) => statusOf(r) === 'skipped').length;
+    lines.push(`- ${stage.title}：完成 ${done} / 跳过 ${skipped} / 共 ${stageRows.length}`);
+  }
+  lines.push('', '## 课程明细', '', '| 课 | 状态 | 自评 | 反馈 |', '|---|---|---|---|');
+  for (const row of rows) {
+    const entry = progress.lessons[row.lesson.id];
+    lines.push(
+      `| ${row.lesson.title} | ${zh[entry.status]} | ${entry.self_rating ?? '—'} | ${entry.feedback || '—'} |`
+    );
+  }
+  const stuck = rows.filter((r) => progress.lessons[r.lesson.id].feedback);
+  if (stuck.length) {
+    lines.push('', '## 卡点与反馈', '');
+    for (const row of stuck) {
+      lines.push(`- ${row.lesson.title}：${progress.lessons[row.lesson.id].feedback}`);
+    }
+  }
+  return lines.join('\n');
+}
+
 const USAGE = [
-  'node tutorial.cjs <init|status|next|complete|skip|render> <tutorial-dir> [lesson-id] [--rating 1-5] [--feedback "..."] [--force]',
+  'node tutorial.cjs <init|status|next|complete|skip|render|validate|export> <tutorial-dir> [lesson-id] [--from <lesson-id>] [--rating 1-5] [--feedback "..."] [--force]',
   'node tutorial.cjs index <awesome-dir>',
 ].join('\n');
 
@@ -298,7 +468,7 @@ const args = parseArgs(process.argv.slice(2));
 const [command, target, lessonId] = args._;
 
 if (!command) fail(`usage: ${USAGE}`);
-if (!['init', 'status', 'next', 'complete', 'skip', 'render', 'index'].includes(command)) {
+if (!['init', 'status', 'next', 'complete', 'skip', 'render', 'index', 'validate', 'export'].includes(command)) {
   fail(`unknown command: ${command}`);
 }
 if (!target) fail('directory is required');
@@ -309,7 +479,32 @@ if (command === 'index') {
   emit({ ok: true, command, ...renderIndex(dir) });
 }
 
+if (command === 'validate') {
+  emit({ ok: true, command, ...runValidate(dir) });
+}
+
 const roadmap = loadRoadmap(dir);
+
+if (command === 'export') {
+  const progressFile = path.join(dir, PROGRESS_FILE);
+  const progress = fs.existsSync(progressFile) ? readJSON(progressFile) : {
+    schema_version: '1.0',
+    tutorial_id: roadmap.tutorial.id,
+    started_at: null,
+    last_active_at: null,
+    lessons: {},
+  };
+  const rows = flatten(roadmap);
+  for (const { lesson } of rows) {
+    if (!progress.lessons[lesson.id]) progress.lessons[lesson.id] = newEntry();
+  }
+  emit({
+    ok: true,
+    command,
+    tutorial_id: roadmap.tutorial.id,
+    markdown: exportSummary({ dir, roadmap, rows, progress }),
+  });
+}
 
 if (command === 'render') {
   const progressFile = path.join(dir, PROGRESS_FILE);
@@ -339,6 +534,12 @@ if (command === 'init') {
 }
 
 const ctx = { dir, roadmap, ...loadProgress(dir, roadmap) };
+
+if (command === 'next' && args.from) {
+  const row = ctx.rows.find((r) => r.lesson.id === args.from);
+  if (!row) fail(`lesson not found: ${args.from}`);
+  emit({ ok: true, command, from: args.from, lesson: describe(ctx, row) });
+}
 
 if (command === 'status' || command === 'next') {
   emit({ ok: true, command, ...summarize(ctx) });
